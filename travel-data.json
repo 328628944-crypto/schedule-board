@@ -1,7 +1,7 @@
 {
   "travels": [
     {
-      "leader": "孟庆军总",
+      "leader": "孟庆军",
       "start_date": "2026-07-01",
       "end_date": "2026-07-05",
       "destination": "红沿河核电站",
@@ -10,7 +10,7 @@
       "id": "c1a6302b"
     },
     {
-      "leader": "吴显东总",
+      "leader": "吴显东",
       "start_date": "2026-07-01",
       "end_date": "2026-07-03",
       "destination": "江苏、山东",

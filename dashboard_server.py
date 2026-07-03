@@ -20,26 +20,28 @@ TRAVEL_FILE = BASE_DIR / "travel-data.json"
 
 # ── 领导颜色 ─────────────────────────────────────────────────
 LEADER_COLORS = {
-    "武方杰总":  ("#667eea", "#764ba2", "武方杰总"),
-    "裴红伟总":  ("#f5576c", "#f093fb", "裴红伟总"),
-    "陈广总":    ("#00c853", "#4facfe", "陈广总"),
-    "施波总":    ("#43e97b", "#38f9d7", "施波总"),
-    "孟庆军总":  ("#ff9800", "#ffb74d", "孟庆军总"),
-    "吴显东总":  ("#9c27b0", "#ce93d8", "吴显东总"),
-    "张春雷总":  ("#e91e63", "#f48fb1", "张春雷总"),
-    "沈玉文总":  ("#3f51b5", "#7986cb", "沈玉文总"),
+    "武方杰":  ("#667eea", "#764ba2", "武方杰"),
+    "裴红伟":  ("#f5576c", "#f093fb", "裴红伟"),
+    "陈广":    ("#00c853", "#4facfe", "陈广"),
+    "施波":    ("#43e97b", "#38f9d7", "施波"),
+    "孟庆军":  ("#ff9800", "#ffb74d", "孟庆军"),
+    "吴显东":  ("#9c27b0", "#ce93d8", "吴显东"),
+    "张春雷":  ("#e91e63", "#f48fb1", "张春雷"),
+    "李明钢":  ("#00838f", "#4dd0e1", "李明钢"),
+    "沈玉文":  ("#3f51b5", "#7986cb", "沈玉文"),
     "总经理部":  ("#607d8b", "#90a4ae", "总经理部"),
 }
 DEFAULT_COLOR = ("#9e9e9e", "#bdbdbd", "其他")
 
 # 标准领导名单（用于自动归档）
-STANDARD_LEADERS = {"武方杰总", "裴红伟总", "陈广总", "施波总", "孟庆军总", "吴显东总", "张春雷总", "沈玉文总"}
+STANDARD_LEADERS = {"孟庆军", "张春雷", "施波", "李明钢", "裴红伟", "陈广", "吴显东", "沈玉文", "武方杰"}
 
 # 领导名称映射（自动归档）
 LEADER_NAME_MAP = {
-    "武方杰": "武方杰总", "裴红伟": "裴红伟总", "陈广": "陈广总",
-    "施波": "施波总", "孟庆军": "孟庆军总", "吴显东": "吴显东总",
-    "张春雷": "张春雷总", "沈玉文": "沈玉文总",
+    "武方杰": "武方杰", "裴红伟": "裴红伟", "陈广": "陈广",
+    "施波": "施波", "孟庆军": "孟庆军", "吴显东": "吴显东",
+    "张春雷": "张春雷", "沈玉文": "沈玉文",
+    "李明钢": "李明钢",
 }
 
 def normalize_leader_name(name: str) -> str:
@@ -186,9 +188,13 @@ def api_schedule(filter_leader: str = "", week_offset: int = 0):
 
     # Load all meetings from persistent store
     all_meetings = []
+    tbd_meetings = []
     raw = load_data()
     for m in raw.get("meetings", []):
-        if m.get("date") in (week_start, week_end) or            (m.get("date", "") >= week_start and m.get("date", "") <= week_end):
+        md = m.get("date", "")
+        if not md or m.get("status") == "tbd":
+            tbd_meetings.append(m)
+        elif md in (week_start, week_end) or (md >= week_start and md <= week_end):
             all_meetings.append(m)
 
     days = {}
@@ -216,12 +222,16 @@ def api_schedule(filter_leader: str = "", week_offset: int = 0):
             days[day] = [m for m in days[day]
                          if m.get("primary_leader") == filter_leader
                          or any(filter_leader in a for a in m.get("attendees",[]))]
+        tbd_meetings = [m for m in tbd_meetings
+                        if m.get("primary_leader") == filter_leader
+                        or any(filter_leader in a for a in m.get("attendees",[]))]
 
     return {
         "week_start": week_start,
         "week_end":   week_end,
         "today": today_info(),
         "days": days,
+        "tbd": tbd_meetings,
         "all_leaders": sorted(leaders_set),
     }
 
@@ -354,145 +364,163 @@ def bootstrap():
         # ── 周一 06-29 ──────────────────────────────────────
         {"date":D(0,"周一"),"day":"周一","time":"08:30","duration":30,
          "title":"数科碰头会","location":"C309",
-         "attendees":["孟庆军总"],"primary_leader":"孟庆军总",
+         "attendees":["孟庆军"],"primary_leader":"孟庆军",
          "description":"数科碰头会","status":"pending"},
         {"date":D(0,"周一"),"day":"周一","time":"09:00","duration":90,
          "title":"数科业务周会","location":"C309",
-         "attendees":["孟庆军总","武方杰总"],"primary_leader":"孟庆军总",
+         "attendees":["孟庆军","武方杰"],"primary_leader":"孟庆军",
          "description":"数科业务周会","status":"pending"},
         {"date":D(0,"周一"),"day":"周一","time":"10:30","duration":90,
          "title":"数科专题党委（全面从严治党）","location":"C309",
-         "attendees":["孟庆军总"],"primary_leader":"孟庆军总",
+         "attendees":["孟庆军"],"primary_leader":"孟庆军",
          "description":"数科专题党委（全面从严治党）","status":"pending"},
         {"date":D(0,"周一"),"day":"周一","time":"13:45","duration":195,
          "title":"数科党委","location":"C309",
-         "attendees":["孟庆军总"],"primary_leader":"孟庆军总",
+         "attendees":["孟庆军"],"primary_leader":"孟庆军",
          "description":"数科党委","status":"pending"},
         {"date":D(0,"周一"),"day":"周一","time":"14:30","duration":120,
          "title":"质保体系有效性-集团良好实践落实方案评审","location":"C305",
-         "attendees":["武方杰总"],"primary_leader":"武方杰总",
+         "attendees":["武方杰"],"primary_leader":"武方杰",
          "description":"质保体系有效性-集团良好实践落实方案评审","status":"pending"},
 
         # ── 周二 06-30 ──────────────────────────────────────
         {"date":D(1,"周二"),"day":"周二","time":"08:30","duration":30,
          "title":"现场软件升级方案评审","location":"C305",
-         "attendees":["武方杰总"],"primary_leader":"武方杰总",
+         "attendees":["武方杰"],"primary_leader":"武方杰",
          "description":"现场软件升级方案评审","status":"pending"},
         {"date":D(1,"周二"),"day":"周二","time":"08:45","duration":105,
          "title":"广利核深化改革会议","location":"C309",
-         "attendees":["孟庆军总","陈广总","吴显东总"],"primary_leader":"孟庆军总",
+         "attendees":["孟庆军","陈广","吴显东"],"primary_leader":"孟庆军",
          "description":"广利核深化改革会议","status":"pending"},
         {"date":D(1,"周二"),"day":"周二","time":"09:00","duration":60,
          "title":"安委会办公室专题会","location":"C401",
-         "attendees":["武方杰总"],"primary_leader":"武方杰总",
+         "attendees":["武方杰"],"primary_leader":"武方杰",
          "description":"安委会办公室专题会","status":"pending"},
         {"date":D(1,"周二"),"day":"周二","time":"10:30","duration":90,
          "title":"阿里现场检查发现的问题处理进展专题汇报会","location":"C309",
-         "attendees":["孟庆军总"],"primary_leader":"孟庆军总",
+         "attendees":["孟庆军"],"primary_leader":"孟庆军",
          "description":"阿里现场检查发现的问题处理进展专题汇报会","status":"pending"},
         {"date":D(1,"周二"),"day":"周二","time":"13:30","duration":150,
          "title":"党委中心组学习","location":"A301",
-         "attendees":["武方杰总","孟庆军总","陈广总","裴红伟总","施波总"],"primary_leader":"武方杰总",
+         "attendees":["武方杰","孟庆军","陈广","裴红伟","施波"],"primary_leader":"武方杰",
          "description":"广利核党委理论中心组学习（总经理部成员）","status":"pending"},
         {"date":D(1,"周二"),"day":"周二","time":"16:00","duration":90,
          "title":"双50攻坚会","location":"C309",
-         "attendees":["武方杰总","孟庆军总","陈广总","裴红伟总","施波总"],"primary_leader":"总经理部",
+         "attendees":["武方杰","孟庆军","陈广","裴红伟","施波"],"primary_leader":"总经理部",
          "description":"双50党委/攻坚会","status":"pending"},
         {"date":D(1,"周二"),"day":"周二","time":"18:00","duration":60,
          "title":"HPC-UDG项目法国联营端子排接线顺序问题","location":"C309",
-         "attendees":["孟庆军总"],"primary_leader":"孟庆军总",
+         "attendees":["孟庆军"],"primary_leader":"孟庆军",
          "description":"HPC-UDG项目法国联营发现的端子排接线顺序问题","status":"pending"},
 
         # ── 周三 07-01 ──────────────────────────────────────
         {"date":D(2,"周三"),"day":"周三","time":"09:00","duration":150,
          "title":"工程建设统筹推进小组集团内部首次会议","location":"C401",
-         "attendees":["孟庆军总"],"primary_leader":"孟庆军总",
+         "attendees":["孟庆军"],"primary_leader":"孟庆军",
          "description":"工程建设统筹推进小组集团内部首次会议","status":"pending"},
         {"date":D(2,"周三"),"day":"周三","time":"09:00","duration":30,
          "title":"现场软件升级方案评审（补）","location":"C305",
-         "attendees":["武方杰总"],"primary_leader":"武方杰总",
+         "attendees":["武方杰"],"primary_leader":"武方杰",
          "description":"现场软件升级方案评审（补）","status":"pending"},
         {"date":D(2,"周三"),"day":"周三","time":"11:30","duration":45,
          "title":"4号楼装修监理讨论","location":"孟总办公室",
-         "attendees":["武方杰总"],"primary_leader":"武方杰总",
+         "attendees":["武方杰"],"primary_leader":"武方杰",
          "description":"4号楼装修监理讨论","status":"pending"},
         {"date":D(2,"周三"),"day":"周三","time":"14:00","duration":60,
          "title":"经验反馈专业会运作","location":"C305",
-         "attendees":["武方杰总"],"primary_leader":"武方杰总",
+         "attendees":["武方杰"],"primary_leader":"武方杰",
          "description":"经验反馈专业会运作","status":"pending"},
         {"date":D(2,"周三"),"day":"周三","time":"16:00","duration":90,
          "title":"双50攻坚会（续/补）","location":"C309",
-         "attendees":["武方杰总","陈广总","裴红伟总","施波总"],"primary_leader":"总经理部",
+         "attendees":["武方杰","陈广","裴红伟","施波"],"primary_leader":"总经理部",
          "description":"双50攻坚会","status":"pending"},
 
         # ── 周四 07-02 ──────────────────────────────────────
         {"date":D(3,"周四"),"day":"周四","time":"09:00","duration":60,
          "title":"召回讨论","location":"C305",
-         "attendees":["武方杰总"],"primary_leader":"武方杰总",
+         "attendees":["武方杰"],"primary_leader":"武方杰",
          "description":"召回讨论","status":"pending"},
 
         # ── 周五 07-03 ──────────────────────────────────────
         {"date":D(4,"周五"),"day":"周五","time":"09:00","duration":60,
          "title":"和睦天工测试分工建议专题汇报","location":"北京C401",
-         "attendees":["孟庆军总"],"primary_leader":"孟庆军总",
+         "attendees":["孟庆军"],"primary_leader":"孟庆军",
          "description":"和睦天工测试分工建议专题汇报","status":"pending"},
         {"date":D(4,"周五"),"day":"周五","time":"09:00","duration":60,
          "title":"适航工作方法建议专题汇报","location":"北京C401",
-         "attendees":["孟庆军总"],"primary_leader":"孟庆军总",
+         "attendees":["孟庆军"],"primary_leader":"孟庆军",
          "description":"适航工作方法建议专题汇报","status":"pending"},
         {"date":D(4,"周五"),"day":"周五","time":"09:00","duration":90,
          "title":"广上分双周会","location":"北京",
-         "attendees":["沈玉文总"],"primary_leader":"沈玉文总",
+         "attendees":["沈玉文"],"primary_leader":"沈玉文",
          "description":"广上分双周会","status":"pending"},
         {"date":D(4,"周五"),"day":"周五","time":"09:00","duration":120,
          "title":"ERP重大问题第二次月会","location":"C308",
-         "attendees":["张春雷总"],"primary_leader":"张春雷总",
+         "attendees":["张春雷"],"primary_leader":"张春雷",
          "description":"ERP重大问题第二次月会","status":"pending"},
         {"date":D(4,"周五"),"day":"周五","time":"09:00","duration":60,
          "title":"经验反馈PG组周会","location":"A401",
-         "attendees":["武方杰总"],"organizer":"纪婉月","primary_leader":"武方杰总",
+         "attendees":["武方杰"],"organizer":"纪婉月","primary_leader":"武方杰",
          "description":"每周五 09:00-10:00","status":"pending","recurring":True},
         {"date":D(4,"周五"),"day":"周五","time":"10:00","duration":90,
          "title":"项目管理部项目管理室主任竞聘会","location":"北京C401",
-         "attendees":["孟庆军总","裴红伟总"],"primary_leader":"孟庆军总",
+         "attendees":["孟庆军","裴红伟"],"primary_leader":"孟庆军",
          "description":"项目管理部项目管理室主任竞聘会","status":"pending"},
         {"date":D(4,"周五"),"day":"周五","time":"10:30","duration":60,
          "title":"PCG周会","location":"A401",
-         "attendees":["武方杰总"],"primary_leader":"武方杰总",
+         "attendees":["武方杰"],"primary_leader":"武方杰",
          "description":"PCG周会","status":"pending"},
         {"date":D(4,"周五"),"day":"周五","time":"14:00","duration":120,
          "title":"工程公司交流","location":"A301",
-         "attendees":["武方杰总"],"primary_leader":"武方杰总",
+         "attendees":["武方杰"],"primary_leader":"武方杰",
          "description":"工程公司交流","status":"pending"},
         {"date":D(4,"周五"),"day":"周五","time":"14:00","duration":180,
          "title":"广利核巡察专题民主生活会","location":"北京C309",
          "attendees":["广利核党委委员"],"primary_leader":"广利核党委委员",
          "description":"广利核巡察专题民主生活会","status":"pending"},
 
+        # ── 下周（7月6日 周一）─────────────────
+        {"date":"2026-07-06","day":"周一","time":"13:30","duration":110,
+         "title":"广利核民主生活会&政绩观专题会","location":"北京C309",
+         "attendees":[],"primary_leader":"",
+         "description":"","status":"pending"},
+        {"date":"2026-07-06","day":"周一","time":"15:20","duration":25,
+         "title":"广利核碰头会","location":"北京C309",
+         "attendees":[],"primary_leader":"",
+         "description":"","status":"pending"},
+        {"date":"2026-07-06","day":"周一","time":"15:45","duration":105,
+         "title":"广利核双周会","location":"北京C309",
+         "attendees":[],"primary_leader":"",
+         "description":"","status":"pending"},
+        {"date":"2026-07-06","day":"周一","time":"16:00","duration":90,
+         "title":"ERP-1专题会","location":"北京C308",
+         "attendees":[],"primary_leader":"",
+         "description":"","status":"pending"},
+
         # ── 待定（不分配具体日期，但显示在看板） ───────────────
         {"date":"","day":"待定","time":"","duration":0,
          "title":"上海分公司2026年第25次业务周会","location":"待定",
-         "attendees":["陈广总"],"primary_leader":"陈广总",
+         "attendees":["陈广"],"primary_leader":"陈广",
          "description":"上海分公司业务周会","status":"tbd"},
         {"date":"","day":"待定","time":"","duration":0,
          "title":"广利核深化改革","location":"待定",
-         "attendees":["陈广总","裴红伟总"],"primary_leader":"裴红伟总",
+         "attendees":["陈广","裴红伟"],"primary_leader":"裴红伟",
          "description":"公司级改革会议","status":"tbd"},
         {"date":"","day":"待定","time":"","duration":0,
          "title":"广利核专题党委会","location":"待定",
-         "attendees":["陈广总","裴红伟总"],"primary_leader":"裴红伟总",
+         "attendees":["陈广","裴红伟"],"primary_leader":"裴红伟",
          "description":"党委专题会议","status":"tbd"},
         {"date":"","day":"待定","time":"","duration":0,
          "title":"采购上海分公司人力会","location":"待定",
-         "attendees":["裴红伟总"],"primary_leader":"裴红伟总",
+         "attendees":["裴红伟"],"primary_leader":"裴红伟",
          "description":"采购上海分公司人力会（参会人：学财经理、王志嘉、张磊）","status":"tbd"},
         {"date":"","day":"待定","time":"","duration":0,
          "title":"多项目算法排查专项会","location":"待定",
-         "attendees":["裴红伟总"],"primary_leader":"裴红伟总",
+         "attendees":["裴红伟"],"primary_leader":"裴红伟",
          "description":"多项目算法排查专项会（参会人：尹志伟）","status":"tbd"},
         {"date":"","day":"待定","time":"","duration":0,
          "title":"太平岭5、6上线管理双周会","location":"待定",
-         "attendees":["裴红伟总"],"primary_leader":"裴红伟总",
+         "attendees":["裴红伟"],"primary_leader":"裴红伟",
          "description":"太平岭5、6上线管理双周会","status":"tbd"},
     ]
 
@@ -513,7 +541,7 @@ HTML = r"""
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>广利核日程看板</title>
+<title>会议安排看板</title>
 <style>
 :root {
   --bg: #f0f2f5;
@@ -531,12 +559,12 @@ HTML = r"""
   --shadow-lg: 0 8px 32px rgba(0,0,0,0.14);
 
   /* 领导色 */
-  --武方杰总: #667eea;
-  --裴红伟总: #e91e63;
-  --陈广总:   #00c853;
-  --施波总:   #43a047;
-  --孟庆军总: #ff9800;
-  --吴显东总: #9c27b0;
+  --武方杰: #667eea;
+  --裴红伟: #e91e63;
+  --陈广:   #00c853;
+  --施波:   #43a047;
+  --孟庆军: #ff9800;
+  --吴显东: #9c27b0;
   --总经理部: #37474f;
 }
 * { margin:0; padding:0; box-sizing:border-box; }
@@ -768,13 +796,153 @@ header .subtitle { font-size:11px; opacity:0.8; }
 .travel-status.past { background:#f5f5f5; color:#757575; }
 .travel-empty { text-align:center; color:var(--text2); font-size:12px; padding:16px 0;
                 font-style:italic; }
+
+/* ═══════════════════════════════════════════════════════════
+   移动端适配（<= 768px）
+═══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  /* 主体：单列全宽，无padding */
+  .main { grid-template-columns: 1fr !important; padding: 0; gap: 12px; }
+  .main > div:last-child { width: 100%; }
+  
+  /* 标题栏、筛选栏、会议面板统一宽度 */
+  header, .filter-bar, .today-panel { width: 100%; box-sizing: border-box; }
+
+  /* 顶栏紧凑 */
+  header { padding: 10px 16px; }
+  header .title-group h1 { font-size: 15px; }
+  header .subtitle { display: none; }
+  .live-badge { padding: 3px 8px; font-size: 11px; }
+
+  /* 筛选栏：可横向滚动 */
+  .filter-bar { padding: 10px 16px; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; -ms-overflow-style: none; }
+  .filter-bar::-webkit-scrollbar { display: none; }
+  .filter-chip { flex-shrink: 0; padding: 4px 10px; font-size: 12px; }
+  .filter-label { flex-shrink: 0; }
+  
+  /* 参会人筛选标签：紧凑显示 */
+  .filter-chip .dot { width: 6px; height: 6px; margin-right: 4px; }
+
+  /* 今日面板 */
+  .today-panel { border-radius: 0; margin: 0; }
+  .today-header { padding: 12px 16px 10px; }
+  .today-day { font-size: 20px; }
+
+  /* 倒计时条：小屏适配 */
+  .countdown-hero { padding: 8px 12px; gap: 16px; }
+  .countdown-hero-title { font-size: 13px; }
+  .countdown-hero-start, .countdown-hero-loc { font-size: 11px; }
+  .countdown-timer { gap: 3px; }
+  .timer-block { padding: 3px 6px; min-width: 32px; }
+  .timer-num { font-size: 18px; }
+  .timer-unit { font-size: 8px; }
+
+  /* 会议卡片：触摸友好，参会人和会议室放最右 */
+  .today-meetings { padding: 10px 16px; gap: 8px; }
+  .meeting-card { padding: 10px 12px; border-radius: 8px; }
+  .meeting-card-main {
+    display: grid;
+    grid-template-columns: 60px 1fr auto;
+    grid-template-rows: auto auto;
+    gap: 4px 10px;
+    align-items: center;
+  }
+  .card-time-col { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; }
+  .card-time { font-size: 16px; }
+  .card-duration { font-size: 10px; }
+  .card-title-col { grid-column: 2; grid-row: 1; padding: 0; }
+  .card-title { font-size: 14px; white-space: normal; overflow: visible; text-overflow: unset; }
+  .card-meta-col { grid-column: 3; grid-row: 1; margin: 0; gap: 6px; display: flex; flex-direction: column; align-items: flex-end; }
+  .card-leader { font-size: 11px; }
+  .card-location-col { grid-column: 3; grid-row: 2; min-width: unset; text-align: right; }
+  .card-location { font-size: 12px; color: var(--text2); }
+  .card-actions {
+    grid-column: 1 / 4;
+    justify-content: flex-end;
+  }
+  .btn { padding: 6px 14px; font-size: 13px; border-radius: 6px; min-height: 36px; min-width: 60px; }
+
+  /* 周视图：隐藏（手机上只看今日） */
+  .week-panel { display: none; }
+
+  /* 出差面板 */
+  .travel-panel { padding: 10px; }
+  .travel-item { padding: 10px; flex-wrap: wrap; gap: 8px; }
+  .travel-leader { min-width: unset; font-size: 13px; }
+  .travel-dest { font-size: 13px; }
+  .travel-flight { font-size: 11px; }
+  .travel-item-body { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+  .travel-item-actions { display: flex; gap: 4px; margin-left: auto; flex-shrink: 0; }
+  .travel-btn { background: none; border: none; cursor: pointer; font-size: 13px; padding: 2px 4px; border-radius: 4px; transition: background 0.15s; line-height: 1; }
+  .travel-btn:hover { background: rgba(0,0,0,0.08); }
+  .travel-btn.del:hover { background: #ffebee; }
+
+  /* 待定区 */
+  .tbd-section { margin-top: 0; }
+
+  /* 添加按钮：隐藏 */
+  .btn-add { display: none !important; }
+
+  /* 弹窗全屏 */
+  .modal-overlay { padding: 0; align-items: flex-end; }
+  .modal { border-radius: 16px 16px 0 0; max-height: 92vh; padding: 20px 16px; }
+  .modal h2 { font-size: 18px; }
+  .form-group input, .form-group select, .form-group textarea { padding: 12px 14px; font-size: 15px; }
+  .form-row { grid-template-columns: 1fr; gap: 12px; }
+  .modal-actions { gap: 10px; }
+  .btn-save, .btn-cancel { padding: 12px 20px; font-size: 15px; border-radius: 8px; min-height: 44px; }
+
+  /* Toast */
+  .toast { left: 16px; right: 16px; bottom: 90px; text-align: center; border-radius: 8px; }
+}
+
+/* 极小屏补充（<= 375px） */
+@media (max-width: 375px) {
+  header .title-group h1 { font-size: 14px; }
+  .countdown-hero { flex-wrap: wrap; gap: 8px; }
+  .countdown-hero-left, .countdown-hero-center, .countdown-hero-right { width: 100%; justify-content: center; }
+  .meeting-card-main { grid-template-columns: 54px 1fr; gap: 3px 8px; }
+  .card-time { font-size: 14px; }
+  .card-title { font-size: 13px; }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   手机端悬浮添加按钮
+═══════════════════════════════════════════════════════════ */
+.mobile-add-btn {
+  display: none;
+  position: fixed;
+  bottom: 28px;
+  right: 24px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.5);
+  z-index: 300;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.mobile-add-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.65);
+}
+@media (max-width: 768px) {
+  .mobile-add-btn { display: flex; align-items: center; justify-content: center; }
+  /* 隐藏今日面板内的添加按钮 */
+  .btn-add { display: none; }
+}
 </style>
 </head>
 <body>
 
 <header>
   <div class="title-group">
-    <h1>📅 广利核日程看板</h1>
+    <h1>📅 会议安排看板</h1>
     <div class="subtitle" id="subtitle">加载中…</div>
   </div>
   <div class="live-badge">
@@ -868,17 +1036,17 @@ header .subtitle { font-size:11px; opacity:0.8; }
     </div>
     <div class="form-group"><label>主要负责人</label>
       <select id="fPrimary">
-        <option value="武方杰总">武方杰总</option>
-        <option value="裴红伟总">裴红伟总</option>
-        <option value="陈广总">陈广总</option>
-        <option value="施波总">施波总</option>
-        <option value="孟庆军总">孟庆军总</option>
-        <option value="吴显东总">吴显东总</option>
+        <option value="武方杰">武方杰</option>
+        <option value="裴红伟">裴红伟</option>
+        <option value="陈广">陈广</option>
+        <option value="施波">施波</option>
+        <option value="孟庆军">孟庆军</option>
+        <option value="吴显东">吴显东</option>
         <option value="总经理部">总经理部</option>
       </select>
     </div>
     <div class="form-group"><label>所有参与者（空格分隔）</label>
-      <input id="fAttendees" placeholder="武方杰总 裴红伟总"></div>
+      <input id="fAttendees" placeholder="武方杰 裴红伟"></div>
     <div class="form-group"><label>备注</label>
       <textarea id="fDescription" rows="2" placeholder="可选备注"></textarea>
     </div>
@@ -895,14 +1063,14 @@ header .subtitle { font-size:11px; opacity:0.8; }
     <h2 id="travelModalTitle">添加出差</h2>
     <div class="form-group"><label>领导姓名 *</label>
       <select id="tLeader">
-        <option value="武方杰总">武方杰总</option>
-        <option value="裴红伟总">裴红伟总</option>
-        <option value="陈广总">陈广总</option>
-        <option value="施波总">施波总</option>
-        <option value="孟庆军总">孟庆军总</option>
-        <option value="吴显东总">吴显东总</option>
-        <option value="张春雷总">张春雷总</option>
-        <option value="沈玉文总">沈玉文总</option>
+        <option value="武方杰">武方杰</option>
+        <option value="裴红伟">裴红伟</option>
+        <option value="陈广">陈广</option>
+        <option value="施波">施波</option>
+        <option value="孟庆军">孟庆军</option>
+        <option value="吴显东">吴显东</option>
+        <option value="张春雷">张春雷</option>
+        <option value="沈玉文">沈玉文</option>
       </select>
     </div>
     <div class="form-row">
@@ -933,9 +1101,10 @@ let editingId      = null;
 let eventSrc       = null;
 const dayNames     = ['周日','周一','周二','周三','周四','周五','周六'];
 const LEADER_COLOR = {
-  '武方杰总': '#667eea','裴红伟总': '#e91e63','陈广总': '#00c853',
-  '施波总':  '#43a047','孟庆军总': '#ff9800','吴显东总': '#9c27b0',
-  '张春雷总': '#e91e63','沈玉文总': '#3f51b5','总经理部':'#37474f',
+  '孟庆军': '#ff9800','张春雷': '#e91e63','施波': '#43a047',
+  '李明钢': '#00838f','裴红伟': '#e91e63','陈广': '#00c853',
+  '吴显东': '#9c27b0','沈玉文': '#3f51b5','武方杰': '#667eea',
+  '总经理部': '#37474f',
 };
 
 let travelData = [];  // 出差数据
@@ -1032,15 +1201,20 @@ function renderTravelPanel() {
     const flightInfo = t.flight ? `<span class="travel-flight">✈️ ${esc(t.flight)}</span>` : '';
     const days = Math.ceil((new Date(end) - new Date(start)) / (1000 * 60 * 60 * 24)) + 1;
     
+    const editBtn = `<button class="travel-btn edit" onclick="openTravelModal('${t.id}')" title="编辑">✏️</button>`;
+    const delBtn  = `<button class="travel-btn del"  onclick="deleteTravel('${t.id}')"  title="删除">🗑️</button>`;
     return `
     <div class="travel-item ${statusClass}">
-      <div class="travel-leader" style="color:${color}">${esc(t.leader)}</div>
-      <div class="travel-info">
-        <div class="travel-dest">📍 ${esc(t.destination || '待定')}</div>
-        <div class="travel-date">${start.slice(5)} ~ ${end.slice(5)} · ${days}天</div>
+      <div class="travel-item-body">
+        <div class="travel-leader" style="color:${color}">${esc(t.leader)}</div>
+        <div class="travel-info">
+          <div class="travel-dest">📍 ${esc(t.destination || '待定')}</div>
+          <div class="travel-date">${start.slice(5)} ~ ${end.slice(5)} · ${days}天</div>
+        </div>
+        ${flightInfo}
+        <span class="travel-status ${statusClass}">${statusText}</span>
       </div>
-      ${flightInfo}
-      <span class="travel-status ${statusClass}">${statusText}</span>
+      <div class="travel-item-actions">${editBtn}${delBtn}</div>
     </div>`;
   }).join('');
 }
@@ -1067,7 +1241,7 @@ function openTravelModal(id = null) {
   } else {
     // 默认今天
     const today = new Date().toISOString().slice(0, 10);
-    document.getElementById('tLeader').value = '武方杰总';
+    document.getElementById('tLeader').value = '武方杰';
     document.getElementById('tStartDate').value = today;
     document.getElementById('tEndDate').value = today;
     document.getElementById('tDestination').value = '';
@@ -1172,7 +1346,7 @@ function renderAll() {
 }
 function renderFilters() {
   // 显示所有标准领导，不管是否有会议
-  const STANDARD_LEADERS_LIST = ['武方杰总','裴红伟总','陈广总','施波总','孟庆军总','吴显东总','张春雷总','沈玉文总'];
+  const STANDARD_LEADERS_LIST = ['孟庆军','张春雷','施波','李明钢','裴红伟','陈广','吴显东','沈玉文','武方杰'];
   const chips = [
     `<span class="filter-chip ${!currentFilter?'active':''}" onclick="setFilter('')">全部</span>`
   ];
@@ -1318,9 +1492,8 @@ function renderWeek() {
 }
 
 function renderTbd() {
-  // 待定会议: date=""
-  const all = Object.values(scheduleData.days).flat();
-  const tbds = all.filter(m => !m.date || m.status==='tbd');
+  // 待定会议: status='tbd' 或 date 为空
+  const tbds = scheduleData.tbd || [];
   const container = document.getElementById('tbdSection');
   if (!tbds.length) { container.innerHTML=''; return; }
   container.innerHTML = `
@@ -1381,11 +1554,11 @@ function openModal(id=null) {
   document.getElementById('fTime').value = '09:00';
   document.getElementById('fDuration').value = '60';
   document.getElementById('fLocation').value = '';
-  document.getElementById('fPrimary').value = '武方杰总';
+  document.getElementById('fPrimary').value = '武方杰';
   document.getElementById('fAttendees').value = '';
   document.getElementById('fDescription').value = '';
   if (id) {
-    const all = Object.values(scheduleData.days).flat();
+    const all = Object.values(scheduleData.days).flat().concat(scheduleData.tbd||[]);
     const m = all.find(x => String(x.id)===String(id));
     if (m) {
       document.getElementById('fTitle').value      = m.title||'';
@@ -1393,7 +1566,7 @@ function openModal(id=null) {
       document.getElementById('fTime').value     = m.time||'09:00';
       document.getElementById('fDuration').value = m.duration||60;
       document.getElementById('fLocation').value = m.location||'';
-      document.getElementById('fPrimary').value   = m.primary_leader||'武方杰总';
+      document.getElementById('fPrimary').value   = m.primary_leader||'武方杰';
       document.getElementById('fAttendees').value= (m.attendees||[]).join(' ');
       document.getElementById('fDescription').value= m.description||'';
     }
@@ -1663,6 +1836,8 @@ function setupAutoScrollEvents() {
 
 init();
 </script>
+<!-- 手机端悬浮添加按钮 -->
+<button class="mobile-add-btn" onclick="openModal()" title="添加会议">＋</button>
 </body>
 </html>
 """
