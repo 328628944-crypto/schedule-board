@@ -1847,6 +1847,8 @@ def index():
     return HTML
 
 if __name__ == "__main__":
-    print("🚀 广利核日程看板 v2 启动…")
-    print("📍 http://localhost:5188")
-    uvicorn.run(app, host="0.0.0.0", port=5188, log_level="warning")
+    import os
+    port = int(os.environ.get("PORT", 5188))
+    print(f"🚀 广利核日程看板 v2 启动...")
+    print(f"📍 http://localhost:{port}")
+    uvicorn.run(app, host="0.0.0.0", port=port, log_level="warning")
