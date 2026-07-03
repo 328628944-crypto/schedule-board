@@ -1,0 +1,276 @@
+{
+  "2026": {
+    "26": {
+      "week": "2026-06-22 ~ 2026-06-28",
+      "schedule": [
+        {
+          "id": 1,
+          "date": "2026-06-27",
+          "day": "周六",
+          "time": "08:00",
+          "duration": 240,
+          "title": "高潜人才答辩会",
+          "location": "C309",
+          "attendees": [
+            "孟庆军总"
+          ],
+          "description": "高潜人才答辩会",
+          "status": "pending"
+        },
+        {
+          "id": 2,
+          "date": "2026-06-27",
+          "day": "周六",
+          "time": "16:00",
+          "duration": 60,
+          "title": "华能项目主控室盘台风险事项汇报",
+          "location": "C309",
+          "attendees": [
+            "孟庆军总"
+          ],
+          "description": "华能项目主控室盘台风险事项汇报",
+          "status": "pending"
+        }
+      ]
+    },
+    "27": {
+      "week": "2026-06-29 ~ 2026-07-05",
+      "schedule": [
+        {
+          "id": 1,
+          "date": "2026-06-29",
+          "day": "周一",
+          "time": "08:30",
+          "duration": 30,
+          "title": "数科碰头会",
+          "location": "C309",
+          "attendees": [
+            "孟庆军总"
+          ],
+          "description": "数科碰头会",
+          "status": "pending"
+        },
+        {
+          "id": 2,
+          "date": "2026-06-29",
+          "day": "周一",
+          "time": "09:00",
+          "duration": 90,
+          "title": "数科业务周会",
+          "location": "C309",
+          "attendees": [
+            "孟庆军总",
+            "武方杰总"
+          ],
+          "description": "数科业务周会（武方杰总：数科周会 09:00-10:00）",
+          "status": "pending"
+        },
+        {
+          "id": 3,
+          "date": "2026-06-29",
+          "day": "周一",
+          "time": "10:30",
+          "duration": 90,
+          "title": "数科专题党委（全面从严治党）",
+          "location": "C309",
+          "attendees": [
+            "孟庆军总"
+          ],
+          "description": "数科专题党委",
+          "status": "pending"
+        },
+        {
+          "id": 4,
+          "date": "2026-06-29",
+          "day": "周一",
+          "time": "13:45",
+          "duration": 195,
+          "title": "数科党委",
+          "location": "C309",
+          "attendees": [
+            "孟庆军总"
+          ],
+          "description": "数科党委",
+          "status": "pending"
+        },
+        {
+          "id": 5,
+          "date": "2026-06-29",
+          "day": "周一",
+          "time": "14:30",
+          "duration": 120,
+          "title": "质保体系有效性-集团良好实践落实方案评审",
+          "location": "C305",
+          "attendees": [
+            "武方杰总"
+          ],
+          "description": "质保体系评审",
+          "status": "pending"
+        },
+        {
+          "id": 6,
+          "date": "2026-06-30",
+          "day": "周二",
+          "time": "08:45",
+          "duration": 105,
+          "title": "广利核深化改革会议",
+          "location": "C309",
+          "attendees": [
+            "孟庆军总",
+            "陈广总",
+            "吴显东总"
+          ],
+          "description": "广利核深化改革会议（孟总、广总、章东总&市场部）",
+          "status": "pending"
+        },
+        {
+          "id": 7,
+          "date": "2026-06-30",
+          "day": "周二",
+          "time": "09:00",
+          "duration": 60,
+          "title": "安委会办公室专题会",
+          "location": "C401",
+          "attendees": [
+            "武方杰总"
+          ],
+          "description": "安委会办公室专题会",
+          "status": "pending"
+        },
+        {
+          "id": 8,
+          "date": "2026-06-30",
+          "day": "周二",
+          "time": "10:30",
+          "duration": 90,
+          "title": "阿里现场检查发现的问题处理进展专题汇报会",
+          "location": "C309",
+          "attendees": [
+            "孟庆军总"
+          ],
+          "description": "阿里现场检查发现的问题处理进展专题汇报会",
+          "status": "pending"
+        },
+        {
+          "id": 9,
+          "date": "2026-06-30",
+          "day": "周二",
+          "time": "13:30",
+          "duration": 150,
+          "title": "党委中心组学习",
+          "location": "A301",
+          "attendees": [
+            "武方杰总",
+            "孟庆军总"
+          ],
+          "description": "广利核党委理论中心组学习（总经理部成员）",
+          "status": "pending"
+        },
+        {
+          "id": 13,
+          "date": "2026-07-03",
+          "day": "周五",
+          "time": "09:00",
+          "duration": 60,
+          "title": "经验反馈PG组周会",
+          "location": "待定",
+          "attendees": [
+            "武方杰总"
+          ],
+          "organizer": "纪婉月",
+          "description": "【定期会议】每周五 09:00-10:00 | 如与其他会议冲突，PG组会可委托他人主持",
+          "status": "pending",
+          "recurring": true
+        },
+        {
+          "id": 10,
+          "date": "2026-06-30",
+          "day": "周二",
+          "time": "16:00",
+          "duration": 90,
+          "title": "双50攻坚会",
+          "location": "C309",
+          "attendees": [
+            "武方杰总",
+            "孟庆军总",
+            "陈广总",
+            "裴红伟总",
+            "施波总"
+          ],
+          "description": "双50党委/攻坚会（总经理部成员）",
+          "status": "pending"
+        },
+        {
+          "id": 11,
+          "date": "2026-06-30",
+          "day": "周二",
+          "time": "18:00",
+          "duration": 60,
+          "title": "HPC-UDG项目法国联营发现的端子排接线顺序问题",
+          "location": "C309",
+          "attendees": [
+            "孟庆军总"
+          ],
+          "description": "HPC-UDG项目端子排接线顺序问题讨论",
+          "status": "pending"
+        },
+        {
+          "id": 12,
+          "date": "2026-07-01",
+          "day": "周三",
+          "time": "09:00",
+          "duration": 150,
+          "title": "工程建设统筹推进小组集团内部首次会议",
+          "location": "C401",
+          "attendees": [
+            "孟庆军总"
+          ],
+          "description": "工程建设统筹推进小组集团内部首次会议",
+          "status": "pending"
+        },
+        {
+          "id": 14,
+          "date": "2026-06-30",
+          "day": "周二",
+          "time": "08:30",
+          "duration": 30,
+          "title": "现场软件升级方案评审",
+          "location": "C305",
+          "attendees": [
+            "武方杰总"
+          ],
+          "description": "现场软件升级方案评审",
+          "status": "pending"
+        },
+        {
+          "id": 15,
+          "date": "2026-07-01",
+          "day": "周三",
+          "time": "11:30",
+          "duration": 45,
+          "title": "4号楼装修监理讨论",
+          "location": "孟总办公室",
+          "attendees": [
+            "武方杰总"
+          ],
+          "description": "4号楼装修监理讨论",
+          "status": "pending"
+        },
+        {
+          "id": 16,
+          "date": "2026-07-01",
+          "day": "周三",
+          "time": "14:00",
+          "duration": 60,
+          "title": "经验反馈专业会运作",
+          "location": "C305",
+          "attendees": [
+            "武方杰总"
+          ],
+          "description": "经验反馈专业会运作",
+          "status": "pending"
+        }
+      ]
+    }
+  }
+}

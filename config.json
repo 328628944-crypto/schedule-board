@@ -1,0 +1,6 @@
+{
+  "dingtalk_webhook": "https://oapi.dingtalk.com/robot/send?access_token=72ba296454a2602c79d05c3477e97d57423f4a775489ffd07f3752c156e7904d",
+  "reminder_time": "08:00",
+  "schedule_file": "weekly_schedule.json",
+  "week_start": "monday"
+}

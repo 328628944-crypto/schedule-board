@@ -1,0 +1,23 @@
+{
+  "travels": [
+    {
+      "leader": "孟庆军总",
+      "start_date": "2026-07-01",
+      "end_date": "2026-07-05",
+      "destination": "红沿河核电站",
+      "flight": "",
+      "note": "现场工作",
+      "id": "c1a6302b"
+    },
+    {
+      "leader": "吴显东总",
+      "start_date": "2026-07-01",
+      "end_date": "2026-07-03",
+      "destination": "江苏、山东",
+      "flight": "",
+      "note": "欧瑞、新奇生交流",
+      "id": "11ba9cf8"
+    }
+  ],
+  "version": 1
+}
