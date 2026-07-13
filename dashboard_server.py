@@ -162,6 +162,10 @@ sse_clients: set[asyncio.Queue] = set()
 
 # ── REST API ────────────────────────────────────────────────
 app = FastAPI(title="广利核日程看板")
+
+# 挂载静态文件目录
+from fastapi.staticfiles import StaticFiles
+app.mount("/public", StaticFiles(directory=BASE_DIR / "backgrounds"), name="public")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 @app.get("/api/events")
@@ -536,12 +540,13 @@ bootstrap()
 
 # ── 前端 HTML ───────────────────────────────────────────────
 HTML = r"""
+
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>会议安排看板</title>
+<title>广利核日程看板</title>
 <style>
 :root {
   --bg: #f0f2f5;
@@ -559,12 +564,12 @@ HTML = r"""
   --shadow-lg: 0 8px 32px rgba(0,0,0,0.14);
 
   /* 领导色 */
-  --武方杰: #667eea;
-  --裴红伟: #e91e63;
-  --陈广:   #00c853;
-  --施波:   #43a047;
-  --孟庆军: #ff9800;
-  --吴显东: #9c27b0;
+  --武方杰总: #667eea;
+  --裴红伟总: #e91e63;
+  --陈广总:   #00c853;
+  --施波总:   #43a047;
+  --孟庆军总: #ff9800;
+  --吴显东总: #9c27b0;
   --总经理部: #37474f;
 }
 * { margin:0; padding:0; box-sizing:border-box; }
@@ -666,8 +671,8 @@ header .subtitle { font-size:11px; opacity:0.8; }
 .card-badge.upcoming { background:#e3f2fd; color:#1565c0; }
 .card-badge.past   { background:#f5f5f5; color:#9e9e9e; }
 .card-badge.tbd    { background:#fff3e0; color:#e65100; }
-.card-leader { font-size:11px; color:var(--text2); display:flex; align-items:center; gap:3px; }
-.card-leaders { display:flex; flex-direction:column; gap:2px; }
+.card-leader { font-size:11px; color:var(--text2); display:inline-flex; align-items:center; gap:3px; margin-right:8px; }
+.card-leaders { display:flex; flex-direction:row; flex-wrap:wrap; gap:2px; }
 .card-location-col { flex-shrink:0; text-align:right; min-width:80px; }
 .card-location { font-size:14px; color:var(--text); font-weight:600; }
 .card-actions { display:flex; gap:4px; margin-top:6px; padding-top:6px; border-top:1px solid var(--border); }
@@ -796,153 +801,14 @@ header .subtitle { font-size:11px; opacity:0.8; }
 .travel-status.past { background:#f5f5f5; color:#757575; }
 .travel-empty { text-align:center; color:var(--text2); font-size:12px; padding:16px 0;
                 font-style:italic; }
-
-/* ═══════════════════════════════════════════════════════════
-   移动端适配（<= 768px）
-═══════════════════════════════════════════════════════════ */
-@media (max-width: 768px) {
-  /* 主体：单列全宽，无padding */
-  .main { grid-template-columns: 1fr !important; padding: 0; gap: 12px; }
-  .main > div:last-child { width: 100%; }
-  
-  /* 标题栏、筛选栏、会议面板统一宽度 */
-  header, .filter-bar, .today-panel { width: 100%; box-sizing: border-box; }
-
-  /* 顶栏紧凑 */
-  header { padding: 10px 16px; }
-  header .title-group h1 { font-size: 15px; }
-  header .subtitle { display: none; }
-  .live-badge { padding: 3px 8px; font-size: 11px; }
-
-  /* 筛选栏：可横向滚动 */
-  .filter-bar { padding: 10px 16px; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; -ms-overflow-style: none; }
-  .filter-bar::-webkit-scrollbar { display: none; }
-  .filter-chip { flex-shrink: 0; padding: 4px 10px; font-size: 12px; }
-  .filter-label { flex-shrink: 0; }
-  
-  /* 参会人筛选标签：紧凑显示 */
-  .filter-chip .dot { width: 6px; height: 6px; margin-right: 4px; }
-
-  /* 今日面板 */
-  .today-panel { border-radius: 0; margin: 0; }
-  .today-header { padding: 12px 16px 10px; }
-  .today-day { font-size: 20px; }
-
-  /* 倒计时条：小屏适配 */
-  .countdown-hero { padding: 8px 12px; gap: 16px; }
-  .countdown-hero-title { font-size: 13px; }
-  .countdown-hero-start, .countdown-hero-loc { font-size: 11px; }
-  .countdown-timer { gap: 3px; }
-  .timer-block { padding: 3px 6px; min-width: 32px; }
-  .timer-num { font-size: 18px; }
-  .timer-unit { font-size: 8px; }
-
-  /* 会议卡片：触摸友好，参会人和会议室放最右 */
-  .today-meetings { padding: 10px 16px; gap: 8px; }
-  .meeting-card { padding: 10px 12px; border-radius: 8px; }
-  .meeting-card-main {
-    display: grid;
-    grid-template-columns: 60px 1fr auto;
-    grid-template-rows: auto auto;
-    gap: 4px 10px;
-    align-items: center;
-  }
-  .card-time-col { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; }
-  .card-time { font-size: 16px; }
-  .card-duration { font-size: 10px; }
-  .card-title-col { grid-column: 2; grid-row: 1; padding: 0; }
-  .card-title { font-size: 14px; white-space: normal; overflow: visible; text-overflow: unset; }
-  .card-meta-col { grid-column: 3; grid-row: 1; margin: 0; gap: 6px; display: flex; flex-direction: column; align-items: flex-end; }
-  .card-leader { font-size: 11px; }
-  .card-location-col { grid-column: 3; grid-row: 2; min-width: unset; text-align: right; }
-  .card-location { font-size: 12px; color: var(--text2); }
-  .card-actions {
-    grid-column: 1 / 4;
-    justify-content: flex-end;
-  }
-  .btn { padding: 6px 14px; font-size: 13px; border-radius: 6px; min-height: 36px; min-width: 60px; }
-
-  /* 周视图：隐藏（手机上只看今日） */
-  .week-panel { display: none; }
-
-  /* 出差面板 */
-  .travel-panel { padding: 10px; }
-  .travel-item { padding: 10px; flex-wrap: wrap; gap: 8px; }
-  .travel-leader { min-width: unset; font-size: 13px; }
-  .travel-dest { font-size: 13px; }
-  .travel-flight { font-size: 11px; }
-  .travel-item-body { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
-  .travel-item-actions { display: flex; gap: 4px; margin-left: auto; flex-shrink: 0; }
-  .travel-btn { background: none; border: none; cursor: pointer; font-size: 13px; padding: 2px 4px; border-radius: 4px; transition: background 0.15s; line-height: 1; }
-  .travel-btn:hover { background: rgba(0,0,0,0.08); }
-  .travel-btn.del:hover { background: #ffebee; }
-
-  /* 待定区 */
-  .tbd-section { margin-top: 0; }
-
-  /* 添加按钮：隐藏 */
-  .btn-add { display: none !important; }
-
-  /* 弹窗全屏 */
-  .modal-overlay { padding: 0; align-items: flex-end; }
-  .modal { border-radius: 16px 16px 0 0; max-height: 92vh; padding: 20px 16px; }
-  .modal h2 { font-size: 18px; }
-  .form-group input, .form-group select, .form-group textarea { padding: 12px 14px; font-size: 15px; }
-  .form-row { grid-template-columns: 1fr; gap: 12px; }
-  .modal-actions { gap: 10px; }
-  .btn-save, .btn-cancel { padding: 12px 20px; font-size: 15px; border-radius: 8px; min-height: 44px; }
-
-  /* Toast */
-  .toast { left: 16px; right: 16px; bottom: 90px; text-align: center; border-radius: 8px; }
-}
-
-/* 极小屏补充（<= 375px） */
-@media (max-width: 375px) {
-  header .title-group h1 { font-size: 14px; }
-  .countdown-hero { flex-wrap: wrap; gap: 8px; }
-  .countdown-hero-left, .countdown-hero-center, .countdown-hero-right { width: 100%; justify-content: center; }
-  .meeting-card-main { grid-template-columns: 54px 1fr; gap: 3px 8px; }
-  .card-time { font-size: 14px; }
-  .card-title { font-size: 13px; }
-}
-
-/* ═══════════════════════════════════════════════════════════
-   手机端悬浮添加按钮
-═══════════════════════════════════════════════════════════ */
-.mobile-add-btn {
-  display: none;
-  position: fixed;
-  bottom: 28px;
-  right: 24px;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  border: none;
-  font-size: 28px;
-  line-height: 1;
-  cursor: pointer;
-  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.5);
-  z-index: 300;
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-.mobile-add-btn:hover {
-  transform: scale(1.1);
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.65);
-}
-@media (max-width: 768px) {
-  .mobile-add-btn { display: flex; align-items: center; justify-content: center; }
-  /* 隐藏今日面板内的添加按钮 */
-  .btn-add { display: none; }
-}
 </style>
 </head>
 <body>
 
 <header>
+  <a href="/" class="back-home-btn" style="font-size:14px;color:rgba(255,255,255,0.8);text-decoration:none;margin-right:12px;transition:color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.8)'">🏠 返回首页</a>
   <div class="title-group">
-    <h1>📅 会议安排看板</h1>
+    <h1>📅 广利核日程看板</h1>
     <div class="subtitle" id="subtitle">加载中…</div>
   </div>
   <div class="live-badge">
@@ -1036,17 +902,17 @@ header .subtitle { font-size:11px; opacity:0.8; }
     </div>
     <div class="form-group"><label>主要负责人</label>
       <select id="fPrimary">
-        <option value="武方杰">武方杰</option>
-        <option value="裴红伟">裴红伟</option>
-        <option value="陈广">陈广</option>
-        <option value="施波">施波</option>
-        <option value="孟庆军">孟庆军</option>
-        <option value="吴显东">吴显东</option>
+        <option value="武方杰总">武方杰总</option>
+        <option value="裴红伟总">裴红伟总</option>
+        <option value="陈广总">陈广总</option>
+        <option value="施波总">施波总</option>
+        <option value="孟庆军总">孟庆军总</option>
+        <option value="吴显东总">吴显东总</option>
         <option value="总经理部">总经理部</option>
       </select>
     </div>
     <div class="form-group"><label>所有参与者（空格分隔）</label>
-      <input id="fAttendees" placeholder="武方杰 裴红伟"></div>
+      <input id="fAttendees" placeholder="武方杰总 裴红伟总"></div>
     <div class="form-group"><label>备注</label>
       <textarea id="fDescription" rows="2" placeholder="可选备注"></textarea>
     </div>
@@ -1063,14 +929,14 @@ header .subtitle { font-size:11px; opacity:0.8; }
     <h2 id="travelModalTitle">添加出差</h2>
     <div class="form-group"><label>领导姓名 *</label>
       <select id="tLeader">
-        <option value="武方杰">武方杰</option>
-        <option value="裴红伟">裴红伟</option>
-        <option value="陈广">陈广</option>
-        <option value="施波">施波</option>
-        <option value="孟庆军">孟庆军</option>
-        <option value="吴显东">吴显东</option>
-        <option value="张春雷">张春雷</option>
-        <option value="沈玉文">沈玉文</option>
+        <option value="武方杰总">武方杰总</option>
+        <option value="裴红伟总">裴红伟总</option>
+        <option value="陈广总">陈广总</option>
+        <option value="施波总">施波总</option>
+        <option value="孟庆军总">孟庆军总</option>
+        <option value="吴显东总">吴显东总</option>
+        <option value="张春雷总">张春雷总</option>
+        <option value="沈玉文总">沈玉文总</option>
       </select>
     </div>
     <div class="form-row">
@@ -1101,10 +967,9 @@ let editingId      = null;
 let eventSrc       = null;
 const dayNames     = ['周日','周一','周二','周三','周四','周五','周六'];
 const LEADER_COLOR = {
-  '孟庆军': '#ff9800','张春雷': '#e91e63','施波': '#43a047',
-  '李明钢': '#00838f','裴红伟': '#e91e63','陈广': '#00c853',
-  '吴显东': '#9c27b0','沈玉文': '#3f51b5','武方杰': '#667eea',
-  '总经理部': '#37474f',
+  '武方杰总': '#667eea','裴红伟总': '#e91e63','陈广总': '#00c853',
+  '施波总':  '#43a047','孟庆军总': '#ff9800','吴显东总': '#9c27b0',
+  '张春雷总': '#e91e63','沈玉文总': '#3f51b5','总经理部':'#37474f',
 };
 
 let travelData = [];  // 出差数据
@@ -1123,6 +988,8 @@ async function loadData() {
     scheduleData = await (await fetch(url)).json();
     renderAll();
     startCountdown();
+    // 数据加载完成后渲染出差面板
+    if (travelData) renderTravelPanel();
   } catch(e) { showToast('加载失败','error'); }
 }
 
@@ -1130,14 +997,19 @@ async function loadData() {
 async function loadTravelData() {
   try {
     travelData = await (await fetch('/api/travels')).json();
-    renderTravelPanel();
+    // 确保 scheduleData 已加载
+    if (scheduleData && scheduleData.today) {
+      renderTravelPanel();
+    }
   } catch(e) { console.error('加载出差数据失败', e); }
 }
 
 function renderTravelPanel() {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = scheduleData?.today?.date || new Date().toISOString().slice(0, 10);
   const container = document.getElementById('travelList');
   const countEl = document.getElementById('travelCount');
+  
+  console.log('[Travel] today:', today, 'scheduleData:', scheduleData?.today, 'travelData length:', travelData?.length);
   
   if (!travelData || travelData.length === 0) {
     container.innerHTML = '<div class="travel-empty">暂无出差信息</div>';
@@ -1162,6 +1034,8 @@ function renderTravelPanel() {
     }
   }
   
+  console.log('[Travel] active:', active.length, 'upcoming:', upcoming.length, 'past:', past.length);
+  
   // 更新计数
   countEl.textContent = `${active.length} 人出差中`;
   
@@ -1172,13 +1046,21 @@ function renderTravelPanel() {
   const weekStart = scheduleData?.week_start || today.slice(0, 8) + '01';
   const weekEnd = scheduleData?.week_end || today;
   
-  // 筛选本周的出差记录
+  console.log('[Travel] weekStart:', weekStart, 'weekEnd:', weekEnd);
+  
+  // 筛选本周的出差记录（且不显示已结束）
   const thisWeekTravels = sorted.filter(t => {
     const start = t.start_date || '';
     const end = t.end_date || '';
     // 出差时间与本周有交集
-    return (start <= weekEnd && end >= weekStart);
+    const inThisWeek = (start <= weekEnd && end >= weekStart);
+    // 不显示已结束的
+    const isEnded = (end < today);
+    console.log('[Travel] filter:', t.leader, 'inThisWeek:', inThisWeek, 'isEnded:', isEnded, 'result:', inThisWeek && !isEnded);
+    return inThisWeek && !isEnded;
   });
+  
+  console.log('[Travel] thisWeekTravels:', thisWeekTravels.length);
   
   if (thisWeekTravels.length === 0) {
     container.innerHTML = '<div class="travel-empty">本周无领导出差</div>';
@@ -1201,20 +1083,15 @@ function renderTravelPanel() {
     const flightInfo = t.flight ? `<span class="travel-flight">✈️ ${esc(t.flight)}</span>` : '';
     const days = Math.ceil((new Date(end) - new Date(start)) / (1000 * 60 * 60 * 24)) + 1;
     
-    const editBtn = `<button class="travel-btn edit" onclick="openTravelModal('${t.id}')" title="编辑">✏️</button>`;
-    const delBtn  = `<button class="travel-btn del"  onclick="deleteTravel('${t.id}')"  title="删除">🗑️</button>`;
     return `
     <div class="travel-item ${statusClass}">
-      <div class="travel-item-body">
-        <div class="travel-leader" style="color:${color}">${esc(t.leader)}</div>
-        <div class="travel-info">
-          <div class="travel-dest">📍 ${esc(t.destination || '待定')}</div>
-          <div class="travel-date">${start.slice(5)} ~ ${end.slice(5)} · ${days}天</div>
-        </div>
-        ${flightInfo}
-        <span class="travel-status ${statusClass}">${statusText}</span>
+      <div class="travel-leader" style="color:${color}">${esc(t.leader)}</div>
+      <div class="travel-info">
+        <div class="travel-dest">📍 ${esc(t.destination || '待定')}</div>
+        <div class="travel-date">${start.slice(5)} ~ ${end.slice(5)} · ${days}天</div>
       </div>
-      <div class="travel-item-actions">${editBtn}${delBtn}</div>
+      ${flightInfo}
+      <span class="travel-status ${statusClass}">${statusText}</span>
     </div>`;
   }).join('');
 }
@@ -1241,7 +1118,7 @@ function openTravelModal(id = null) {
   } else {
     // 默认今天
     const today = new Date().toISOString().slice(0, 10);
-    document.getElementById('tLeader').value = '武方杰';
+    document.getElementById('tLeader').value = '武方杰总';
     document.getElementById('tStartDate').value = today;
     document.getElementById('tEndDate').value = today;
     document.getElementById('tDestination').value = '';
@@ -1346,7 +1223,7 @@ function renderAll() {
 }
 function renderFilters() {
   // 显示所有标准领导，不管是否有会议
-  const STANDARD_LEADERS_LIST = ['孟庆军','张春雷','施波','李明钢','裴红伟','陈广','吴显东','沈玉文','武方杰'];
+  const STANDARD_LEADERS_LIST = ['武方杰总','裴红伟总','陈广总','施波总','孟庆军总','吴显东总','张春雷总','沈玉文总'];
   const chips = [
     `<span class="filter-chip ${!currentFilter?'active':''}" onclick="setFilter('')">全部</span>`
   ];
@@ -1492,8 +1369,9 @@ function renderWeek() {
 }
 
 function renderTbd() {
-  // 待定会议: status='tbd' 或 date 为空
-  const tbds = scheduleData.tbd || [];
+  // 待定会议: date=""
+  const all = Object.values(scheduleData.days).flat();
+  const tbds = all.filter(m => !m.date || m.status==='tbd');
   const container = document.getElementById('tbdSection');
   if (!tbds.length) { container.innerHTML=''; return; }
   container.innerHTML = `
@@ -1554,11 +1432,11 @@ function openModal(id=null) {
   document.getElementById('fTime').value = '09:00';
   document.getElementById('fDuration').value = '60';
   document.getElementById('fLocation').value = '';
-  document.getElementById('fPrimary').value = '武方杰';
+  document.getElementById('fPrimary').value = '武方杰总';
   document.getElementById('fAttendees').value = '';
   document.getElementById('fDescription').value = '';
   if (id) {
-    const all = Object.values(scheduleData.days).flat().concat(scheduleData.tbd||[]);
+    const all = Object.values(scheduleData.days).flat();
     const m = all.find(x => String(x.id)===String(id));
     if (m) {
       document.getElementById('fTitle').value      = m.title||'';
@@ -1566,7 +1444,7 @@ function openModal(id=null) {
       document.getElementById('fTime').value     = m.time||'09:00';
       document.getElementById('fDuration').value = m.duration||60;
       document.getElementById('fLocation').value = m.location||'';
-      document.getElementById('fPrimary').value   = m.primary_leader||'武方杰';
+      document.getElementById('fPrimary').value   = m.primary_leader||'武方杰总';
       document.getElementById('fAttendees').value= (m.attendees||[]).join(' ');
       document.getElementById('fDescription').value= m.description||'';
     }
@@ -1836,14 +1714,107 @@ function setupAutoScrollEvents() {
 
 init();
 </script>
-<!-- 手机端悬浮添加按钮 -->
-<button class="mobile-add-btn" onclick="openModal()" title="添加会议">＋</button>
 </body>
 </html>
 """
 
+
+import urllib.request
+import json
+from datetime import datetime
+
+CACHE_FILE = BASE_DIR / "weather-cache.json"
+WEATHER_CACHE_TTL = 300  # 5分钟缓存
+
+def get_weather_icon(desc):
+    desc = (desc or '').lower()
+    if any(x in desc for x in ['雷暴', 'thunder']): return '⛈'
+    if any(x in desc for x in ['雨', 'rain', 'drizzle']): return '🌧'
+    if any(x in desc for x in ['雪', 'snow']): return '❄'
+    if any(x in desc for x in ['云', 'cloud']): return '⛅'
+    if any(x in desc for x in ['雾', 'fog', 'mist']): return '🌫'
+    if any(x in desc for x in ['晴', 'sunny', 'clear']): return '☀️'
+    return '🌤️'
+
+def get_weather_for_city(city_code, city_name):
+    """使用wttr.in获取天气"""
+    url = f"https://wttr.in/{city_code}?format=j1"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=5) as r:
+            data = json.loads(r.read())
+        current = data.get("current_condition", [{}])[0]
+        temp = current.get("temp_C", "N/A")
+        feels = current.get("FeelsLikeC", "N/A")
+        weather = current.get("weatherDesc", [{}])[0].get("value", "")
+        return {"city": city_name, "temp": temp, "feels": feels, "weather": weather, "icon": get_weather_icon(weather)}
+    except Exception as e:
+        return {"city": city_name, "error": str(e)}
+
+@app.get("/api/weather")
+async def weather():
+    # 检查缓存
+    try:
+        if CACHE_FILE.exists():
+            import os
+            age = os.path.getmtime(str(CACHE_FILE))
+            if time.time() - age < WEATHER_CACHE_TTL:
+                with open(CACHE_FILE) as f:
+                    return json.loads(f.read())
+    except:
+        pass
+    
+    # 获取出差城市
+    travel_cities = []
+    try:
+        with open(TRAVEL_FILE) as f:
+            travel_data = json.load(f)
+        today = datetime.now().strftime("%Y-%m-%d")
+        for t in travel_data:
+            if t.get("start_date", "") <= today <= t.get("end_date", ""):
+                dest = t.get("destination", "")
+                if dest not in travel_cities:
+                    travel_cities.append(dest)
+    except:
+        pass
+    
+    # 城市列表
+    city_map = {
+        "北京": "Beijing", "上海": "Shanghai", "深圳": "Shenzhen",
+        "重庆": "Chongqing", "广州": "Guangzhou", "杭州": "Hangzhou"
+    }
+    base_cities = ["北京", "上海", "深圳"]
+    all_cities = base_cities + [c for c in travel_cities if c not in base_cities]
+    
+    cities_data = []
+    for cn in all_cities:
+        en = city_map.get(cn, cn)
+        w = get_weather_for_city(en, cn)
+        w["isTravel"] = cn in travel_cities
+        cities_data.append(w)
+    
+    result = {"cities": cities_data, "updated": datetime.now().isoformat()}
+    
+    # 保存缓存
+    try:
+        with open(CACHE_FILE, 'w') as f:
+            json.dump(result, f)
+    except:
+        pass
+    
+    return result
+
+
 @app.get("/", response_class=HTMLResponse)
 def index():
+    try:
+        with open(os.path.join(BASE_DIR, "home.html"), "r", encoding="utf-8") as f:
+            return f.read()
+    except:
+        return HTML
+
+@app.get("/board", response_class=HTMLResponse)
+def board():
     return HTML
 
 if __name__ == "__main__":

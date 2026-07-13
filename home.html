@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>广利核工作平台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['Inter', 'sans-serif'] }
+      }
+    }
+  }
+</script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #000;
+    color: #fff;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+  .reveal-delay-5 { transition-delay: 0.5s; }
+  .reveal-delay-6 { transition-delay: 0.6s; }
+  .nav-glass {
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .bg-video { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); min-width: 100%; min-height: 100%; width: auto; height: auto; object-fit: cover; z-index: 0; pointer-events: none; }
+  .bg-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1; pointer-events: none; }
+    @keyframes meetingScroll {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-50%); }
+  }
+  @keyframes float1 { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-30px, 40px) scale(1.05); } }
+  @keyframes float2 { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(40px, -30px) scale(1.08); } }
+  @keyframes float3 { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-20px, -40px) scale(1.1); } }
+  .hero-title {
+    font-size: clamp(3rem, 8vw, 5.5rem);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    background: linear-gradient(180deg, #fff 30%, rgba(255,255,255,0.65) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-sub { font-size: clamp(1rem, 2vw, 1.25rem); font-weight: 400; color: rgba(255,255,255,0.5); line-height: 1.65; max-width: 520px; }
+  .feature-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 28px;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    overflow: hidden;
+  }
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  .feature-card:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.15); transform: translateY(-4px); box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
+  .feature-card:hover::before { opacity: 1; }
+  .feature-card:hover .card-arrow { transform: translateX(4px); opacity: 1; }
+  .card-arrow { transition: all 0.3s ease; opacity: 0.4; }
+  .card-icon-apple { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 16px; }
+  .btn-primary { display: inline-flex; align-items: center; gap: 8px; background: #0071e3; color: #fff; padding: 14px 28px; border-radius: 980px; font-size: 15px; font-weight: 500; text-decoration: none; transition: all 0.3s ease; border: none; cursor: pointer; }
+  .btn-primary:hover { background: #0077ED; transform: scale(1.02); }
+  .btn-secondary { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.08); color: #fff; padding: 14px 28px; border-radius: 980px; font-size: 15px; font-weight: 400; text-decoration: none; transition: all 0.3s ease; border: 1px solid rgba(255,255,255,0.15); }
+  .btn-secondary:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.25); }
+  .section-divider { height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent); }
+
+  @media (max-width: 768px) { 
+    .hero-title { letter-spacing: -0.03em; }
+    /* 背景 - 确保显示，有备用色 */
+    body { background: #0a0a1a !important; }
+    .bg-video { display: block !important; background: #0a0a1a !important; }
+    .bg-overlay { display: block !important; background: rgba(0,0,0,0.4) !important; }
+    .orb { display: block !important; }
+    /* 主内容区 - 靠左对齐 */
+    section { padding: 56px 16px 24px !important; }
+    section > div { 
+      flex-direction: column !important; 
+      gap: 20px !important;
+      align-items: flex-start !important;
+      justify-content: flex-start !important;
+    }
+    /* 左栏 */
+    section > div > div:first-child { 
+      max-width: 100% !important; 
+      margin: 0 !important;
+      align-self: stretch !important;
+    }
+    .hero-title { font-size: 1.8rem !important; }
+    .hero-sub { font-size: 13px !important; margin-bottom: 16px !important; }
+    .btn-primary { font-size: 12px !important; padding: 8px 16px !important; }
+    /* 天气卡片 */
+    #weather-grid { gap: 3px !important; }
+    #weather-grid > div { font-size: 11px !important; }
+    /* 右栏会议看板 */
+    section > div > div:last-child { 
+      max-width: 100% !important; 
+      margin: 0 !important;
+      min-width: 0 !important;
+      align-self: stretch !important;
+    }
+    #meeting-board { 
+      height: 160px !important; 
+      min-height: 160px !important;
+    }
+    /* 会议卡片字号 */
+    #meeting-board [style*="font-size:14px"] { font-size: 12px !important; min-width: 50px !important; }
+    #meeting-board [style*="font-size:15px"] { font-size: 13px !important; }
+    #meeting-board [style*="font-size:13px"] { font-size: 11px !important; }
+    /* 统计数字 */
+    #ms-num { font-size: 38px !important; }
+    /* 导航栏 */
+    nav > div { padding: 0 12px !important; height: 48px !important; }
+    nav > div > a:first-of-type { font-size: 0.85rem !important; }
+    nav > div > div { display: none !important; }
+    nav > div > span:last-child { font-size: 10px !important; }
+    /* 功能卡片区域 */
+    #features { padding: 24px 16px 60px !important; }
+    #features h2 { font-size: 1.4rem !important; }
+    .features-grid { grid-template-columns: 1fr !important; gap: 12px !important; }
+    .feature-card { padding: 18px !important; }
+    .feature-card[style*="grid-column:span 2"] { grid-column: span 1 !important; }
+    .card-icon-apple { width: 40px !important; height: 40px !important; margin-bottom: 10px !important; }
+    .feature-card h3 { font-size: 1.1rem !important; }
+    .feature-card p { font-size: 0.85rem !important; margin-bottom: 12px !important; }
+  }
+</style>
+</head>
+<body>
+<video class="bg-video" autoplay muted loop playsinline preload="auto" id="bgVideo" style="width:100vw;height:100vh;object-fit:cover;">
+  <source src="/public/00_user_bg.mp4" type="video/mp4">
+</video>
+<div class="bg-overlay"></div>
+<div class="orb" style="width:600px;height:600px;background:#4f46e5;opacity:0.25;top:-200px;left:-200px;animation:float1 12s ease-in-out infinite;"></div>
+<div class="orb" style="width:500px;height:500px;background:#7c3aed;opacity:0.2;top:20%;right:-150px;animation:float2 15s ease-in-out infinite;"></div>
+<div class="orb" style="width:400px;height:400px;background:#2563eb;opacity:0.15;bottom:-100px;left:30%;animation:float3 18s ease-in-out infinite;"></div>
+
+<nav class="nav-glass" style="position:fixed;top:0;left:0;right:0;z-index:100;">
+  <div style="max-width:1200px;margin:0 auto;padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;">
+    <a href="/" style="font-size:1.2rem;font-weight:600;color:#fff;text-decoration:none;letter-spacing:-0.02em;">北京广利核系统工程有限公司</a>
+    <div style="display:flex;align-items:center;gap:32px;">
+      <a href="/board" style="font-size:14px;color:rgba(255,255,255,0.7);text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.7)'">会议日程</a>
+      <a href="#" style="font-size:14px;color:rgba(255,255,255,0.7);text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.7)'">工作汇报</a>
+      <a href="#" style="font-size:14px;color:rgba(255,255,255,0.7);text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.7)'">任务管理</a>
+      <a href="#" style="font-size:14px;color:rgba(255,255,255,0.7);text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.7)'">文档中心</a>
+    </div>
+    <span style="font-size:14px;font-weight:500;color:rgba(255,255,255,0.6);letter-spacing:0.15em;">严·慎·细·实</span>
+  </div>
+</nav>
+
+<section style="position:relative;z-index:10;min-height:100dvh;display:flex;align-items:center;padding:60px 40px;">
+  <div style="max-width:1200px;margin:0 auto;width:100%;display:flex;gap:40px;align-items:flex-start;">
+    <!-- 左栏：文字 + 恶劣提醒 + 天气卡片 -->
+    <div style="flex:0 0 auto;max-width:380px;display:flex;flex-direction:column;gap:14px;margin-top:auto;margin-bottom:auto;">
+      <!-- 标题区 -->
+      <div class="reveal">
+        <div style="margin-bottom:16px;">
+          <span style="font-size:11px;font-weight:500;color:#0071e3;letter-spacing:0.12em;text-transform:uppercase;">总经办工作平台</span>
+        </div>
+        <h1 class="hero-title" style="font-size:clamp(2.2rem,4.6vw,3.4rem);font-weight:600;letter-spacing:-0.03em;line-height:1.05;margin-bottom:20px;color:#fff;">让工作<br>井然有序</h1>
+        <p class="hero-sub" style="font-size:14px;color:rgba(255,255,255,0.45);line-height:1.6;margin-bottom:28px;font-weight:300;">集成会议日程、工作汇报、任务管理、文档中心于一体</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a href="/board" class="btn-primary" style="font-size:12px;padding:8px 16px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            进入看板
+          </a>
+        </div>
+      </div>
+
+      <!-- 今日天气（紧凑小卡片） -->
+      <div class="reveal reveal-delay-2" style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:10px 14px;">
+        <div style="font-size:9px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:8px;">今日天气</div>
+        <div id="weather-grid" style="display:flex;flex-direction:column;gap:3px;">
+          <div style="font-size:11px;color:rgba(255,255,255,0.25);">加载中...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右栏：会议看板（浮动在最右侧，无卡片） -->
+    <div class="reveal reveal-delay-2" style="margin-left:auto;margin-top:auto;margin-bottom:auto;max-width:45%;min-width:0;display:flex;flex-direction:column;height:380px;">
+      <div style="margin-bottom:20px;">
+        <div style="font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:8px;">今日概况 <span id="ms-full-date" style="font-weight:400;color:rgba(255,255,255,0.25);"></span></div>
+        <div style="display:flex;align-items:baseline;gap:10px;">
+          <span id="ms-num" style="font-size:64px;font-weight:700;color:#fff;line-height:1;letter-spacing:-0.04em;">—</span>
+          <span style="font-size:13px;color:rgba(255,255,255,0.5);">今日会议</span>
+        </div>
+      </div>
+      <div id="meeting-board" style="flex:1;overflow:hidden;position:relative;min-height:0;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 24px,#000 calc(100% - 24px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 24px,#000 calc(100% - 24px),transparent 100%);">
+        <div style="font-size:11px;color:rgba(255,255,255,0.25);padding:24px 0;text-align:center;">加载中...</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // ── 今日会议看板 ──
+(function() {
+  function getToday() { const d=new Date(); const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0'); return y+'-'+m+'-'+day; }
+
+  // 获取当日会议
+  fetch('/api/schedule').then(r=>r.json()).then(function(data){
+    const todayKey = getToday();
+    const meetings = data.days[todayKey] || [];
+    var dateObj = new Date();
+    var weekdays = ['周日','周一','周二','周三','周四','周五','周六'];
+    var dateStr = (dateObj.getMonth()+1)+'/'+dateObj.getDate()+' '+weekdays[dateObj.getDay()];
+    var msNum = document.getElementById('ms-num');
+    var msFullDate = document.getElementById('ms-full-date');
+    if (msNum) msNum.textContent = meetings.length;
+    if (msFullDate) {
+      var weekdays = ['周日','周一','周二','周三','周四','周五','周六'];
+      var wd = weekdays[dateObj.getDay()];
+      var y = dateObj.getFullYear(), m = dateObj.getMonth()+1, d = dateObj.getDate();
+      msFullDate.textContent = '(' + y + '年' + m + '月' + d + '日 ' + wd + ')';
+    }
+
+    var board = document.getElementById('meeting-board');
+    if (!board) return;
+    if (meetings.length === 0) {
+      board.innerHTML = '<div style="font-size:12px;color:rgba(255,255,255,0.3);padding:40px 0;text-align:center;">今日无会议</div>';
+      return;
+    }
+    // 按时间排序
+    meetings.sort(function(a,b){ return (a.time||'').localeCompare(b.time||''); });
+
+    function card(m) {
+      return '<div style="display:flex;align-items:center;gap:14px;padding:10px 0;">' +
+        '<div style="font-size:14px;color:#0071e3;font-weight:600;min-width:70px;font-variant-numeric:tabular-nums;">'+(m.time||'')+'</div>' +
+        '<div style="flex:1;min-width:0;">' +
+          '<div style="font-size:15px;color:#fff;line-height:1.5;font-weight:400;">'+(m.title||'')+'</div>' +
+          '<div style="font-size:13px;color:rgba(255,255,255,0.4);margin-top:1px;">'+(m.location||'')+'</div>' +
+        '</div>' +
+      '</div>';
+    }
+    var cards = meetings.map(card).join('');
+    var scrollDiv = document.createElement('div');
+    scrollDiv.style.animation = 'meetingScroll 24s linear infinite';
+    scrollDiv.style.willChange = 'transform';
+    scrollDiv.style.cursor = 'default';
+    scrollDiv.innerHTML = cards + cards;
+    scrollDiv.addEventListener('mouseenter', function(){ this.style.animationPlayState = 'paused'; });
+    scrollDiv.addEventListener('mouseleave', function(){ this.style.animationPlayState = 'running'; });
+    board.innerHTML = '';
+    board.appendChild(scrollDiv);
+  }).catch(function(){
+    var b = document.getElementById('meeting-board');
+    if(b) b.innerHTML = '<div style="font-size:12px;color:rgba(255,255,255,0.2);padding:24px 0;text-align:center;">获取失败</div>';
+  });
+
+  // ── 天气 + 恶劣提醒 ──
+  function wIcon(desc) {
+    desc = (desc||'').toLowerCase();
+    if (desc.indexOf('雷暴')>-1||desc.indexOf('thunder')>-1) return '⛈';
+    if (desc.indexOf('雨')>-1||desc.indexOf('rain')>-1||desc.indexOf('drizzle')>-1) return '🌧';
+    if (desc.indexOf('雪')>-1||desc.indexOf('snow')>-1) return '❄';
+    if (desc.indexOf('云')>-1||desc.indexOf('cloud')>-1) return '⛅';
+    if (desc.indexOf('雾')>-1||desc.indexOf('fog')>-1||desc.indexOf('mist')>-1) return '🌫';
+    if (desc.indexOf('晴')>-1||desc.indexOf('sunny')>-1||desc.indexOf('clear')>-1) return '☀️';
+    return '🌤️';
+  }
+  fetch('/api/weather').then(function(r){return r.json();}).then(function(data){
+    // ── 今日天气（左栏紧凑卡片） ──
+    var cities = data.cities || [];
+    var grid = document.getElementById('weather-grid');
+    if (!grid) return;
+    var baseCities = ['北京','上海','深圳'];
+    cities.sort(function(a,b){
+      var ai = baseCities.indexOf(a.city); ai = ai<0?99:ai;
+      var bi = baseCities.indexOf(b.city); bi = bi<0?99:bi;
+      return ai-bi;
+    });
+    grid.innerHTML = cities.map(function(c){
+      if (c.error) return '<div style="display:flex;align-items:center;gap:6px;font-size:11px;padding:2px 0;"><span style="color:rgba(255,255,255,0.45);min-width:30px;">'+c.city+'</span><span style="font-size:10px;color:rgba(255,255,255,0.2);">获取失败</span></div>';
+      var travelMark = c.isTravel ? '<span style="display:inline-block;font-size:8px;padding:0 4px;background:rgba(148,163,184,0.18);color:#94a3b8;border-radius:2px;margin-left:3px;vertical-align:middle;">出差</span>' : '';
+      return '<div style="display:flex;align-items:center;gap:6px;font-size:11px;padding:2px 0;">' +
+        '<span style="color:rgba(255,255,255,0.45);min-width:30px;">'+c.city+travelMark+'</span>' +
+        '<span style="font-size:13px;">'+wIcon(c.weather)+'</span>' +
+        '<span style="color:#fff;font-weight:600;min-width:26px;">'+c.temp+'°</span>' +
+        '<span style="color:rgba(255,255,255,0.35);font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+c.weather+' 体感'+c.feels+'°C</span>' +
+      '</div>';
+    }).join('');
+
+    // ── 恶劣天气提醒（已禁用） ──
+  }).catch(function(){
+    var g = document.getElementById('weather-grid');
+    if(g) g.innerHTML = '<div style="font-size:11px;color:rgba(255,255,255,0.2);padding:2px 0;">获取失败</div>';
+  });
+})();
+</script>
+
+<section id="features" style="position:relative;z-index:10;padding:0 24px 120px;">
+  <div style="max-width:1200px;margin:0 auto;">
+    <div class="reveal" style="margin-bottom:48px;">
+      <h2 style="font-size:clamp(2rem,4vw,3rem);font-weight:600;letter-spacing:-0.035em;margin-bottom:12px;">核心功能</h2>
+      <p style="font-size:1.1rem;color:rgba(255,255,255,0.45);max-width:500px;">覆盖日常工作全场景，简洁高效</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;" class="features-grid">
+      <a href="/board" class="feature-card reveal reveal-delay-1" style="grid-column:span 2;text-decoration:none;">
+        <div class="card-icon-apple" style="background:linear-gradient(135deg,#dbeafe,#bfdbfe);">&#128197;</div>
+        <div style="font-size:12px;font-weight:500;color:#0071e3;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.08em;">已上线</div>
+        <h3 style="font-size:1.6rem;font-weight:600;letter-spacing:-0.025em;margin-bottom:10px;color:#fff;">会议日程看板</h3>
+        <p style="font-size:0.95rem;color:rgba(255,255,255,0.5);line-height:1.65;margin-bottom:20px;">实时查看本周会议安排，支持按领导筛选、出差状态追踪、会议即将开始提醒，冲突检测。</p>
+        <div style="display:flex;align-items:center;gap:6px;font-size:14px;color:#0071e3;font-weight:500;">立即访问 <span class="card-arrow">&#8594;</span></div>
+      </a>
+      <div class="feature-card reveal reveal-delay-2">
+        <div class="card-icon-apple" style="background:linear-gradient(135deg,#fce7f3,#fbcfe8);">&#127968;</div>
+        <div style="font-size:12px;font-weight:500;color:rgba(255,255,255,0.35);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.08em;">即将上线</div>
+        <h3 style="font-size:1.6rem;font-weight:600;letter-spacing:-0.025em;margin-bottom:10px;color:#fff;">会议室管理</h3>
+        <p style="font-size:0.95rem;color:rgba(255,255,255,0.5);line-height:1.65;">会议室预约、办公设备借用与维护，资源分配一目了然。</p>
+      </div>
+      <div class="feature-card reveal reveal-delay-3">
+        <div class="card-icon-apple" style="background:linear-gradient(135deg,#f3e5f5,#e1bee7);">&#128203;</div>
+        <div style="font-size:12px;font-weight:500;color:rgba(255,255,255,0.35);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.08em;">即将上线</div>
+        <h3 style="font-size:1.6rem;font-weight:600;letter-spacing:-0.025em;margin-bottom:10px;color:#fff;">任务管理</h3>
+        <p style="font-size:0.95rem;color:rgba(255,255,255,0.5);line-height:1.65;">任务分配、进度跟踪、到期提醒，团队协作更高效。</p>
+      </div>
+      <div class="feature-card reveal reveal-delay-4">
+        <div class="card-icon-apple" style="background:linear-gradient(135deg,#dcfce7,#bbf7d0);">&#128194;</div>
+        <div style="font-size:12px;font-weight:500;color:rgba(255,255,255,0.35);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.08em;">即将上线</div>
+        <h3 style="font-size:1.6rem;font-weight:600;letter-spacing:-0.025em;margin-bottom:10px;color:#fff;">文档中心</h3>
+        <p style="font-size:0.95rem;color:rgba(255,255,255,0.5);line-height:1.65;">公司制度文件、项目文档集中管理，随时随地安全查阅。</p>
+      </div>
+      <div class="feature-card reveal reveal-delay-5">
+        <div class="card-icon-apple" style="background:linear-gradient(135deg,#fef3c7,#fde68a);">&#128202;</div>
+        <div style="font-size:12px;font-weight:500;color:rgba(255,255,255,0.35);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.08em;">即将上线</div>
+        <h3 style="font-size:1.6rem;font-weight:600;letter-spacing:-0.025em;margin-bottom:10px;color:#fff;">工作汇报</h3>
+        <p style="font-size:0.95rem;color:rgba(255,255,255,0.5);line-height:1.65;">周报、月报在线填写与提交，进度追踪，审批流程管理。</p>
+      </div>
+      <div class="feature-card reveal reveal-delay-6">
+        <div class="card-icon-apple" style="background:linear-gradient(135deg,#e0f2fe,#bae6fd);">&#128276;</div>
+        <div style="font-size:12px;font-weight:500;color:rgba(255,255,255,0.35);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.08em;">即将上线</div>
+        <h3 style="font-size:1.6rem;font-weight:600;letter-spacing:-0.025em;margin-bottom:10px;color:#fff;">通知公告</h3>
+        <p style="font-size:0.95rem;color:rgba(255,255,255,0.5);line-height:1.65;">公司公告发布、消息推送、已读回执，关键信息直达。</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section style="position:relative;z-index:10;padding:0 24px 120px;">
+  <div style="max-width:1200px;margin:0 auto;">
+    <div class="reveal" style="background:linear-gradient(135deg,rgba(0,113,227,0.12),rgba(99,102,241,0.08));border:1px solid rgba(0,113,227,0.2);border-radius:24px;padding:48px;text-align:center;">
+      <h2 style="font-size:clamp(1.5rem,3vw,2.25rem);font-weight:600;letter-spacing:-0.035em;margin-bottom:16px;color:#fff;">会议日程看板已上线</h2>
+      <p style="font-size:1rem;color:rgba(255,255,255,0.5);margin-bottom:32px;max-width:480px;margin-left:auto;margin-right:auto;">实时查看本周所有会议，支持按领导筛选、出差追踪、冲突检测。</p>
+      <a href="/board" class="btn-primary" style="font-size:16px;padding:16px 32px;">立即体验 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<footer style="position:relative;z-index:10;border-top:1px solid rgba(255,255,255,0.06);padding:32px 24px;">
+  <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+    <div style="font-size:14px;color:rgba(255,255,255,0.3);">&#169; 2026 北京广利核系统工程有限公司</div>
+    <div style="display:flex;gap:24px;">
+      <a href="/board" style="font-size:13px;color:rgba(255,255,255,0.3);text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='rgba(255,255,255,0.7)'" onmouseout="this.style.color='rgba(255,255,255,0.3)'">会议看板</a>
+      <a href="#" style="font-size:13px;color:rgba(255,255,255,0.3);text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='rgba(255,255,255,0.7)'" onmouseout="this.style.color='rgba(255,255,255,0.3)'">工作汇报</a>
+      <a href="#" style="font-size:13px;color:rgba(255,255,255,0.3);text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='rgba(255,255,255,0.7)'" onmouseout="this.style.color='rgba(255,255,255,0.3)'">任务管理</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add('visible');
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  function updateGrid() {
+    const grid = document.querySelector('.features-grid');
+    if (!grid) return;
+    if (window.innerWidth < 768) {
+      grid.style.gridTemplateColumns = '1fr';
+      grid.querySelectorAll('.feature-card').forEach(c => c.style.gridColumn = 'span 1');
+    } else {
+      grid.style.gridTemplateColumns = 'repeat(3, 1fr)';
+      const first = grid.querySelector('.feature-card');
+      if (first) first.style.gridColumn = 'span 2';
+    }
+  }
+  updateGrid();
+  window.addEventListener('resize', updateGrid);
+</script>
+<script>document.getElementById('bgVideo').playbackRate = 0.5;</script>
+</body>
+</html>

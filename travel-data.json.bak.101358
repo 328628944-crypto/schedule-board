@@ -1,0 +1,57 @@
+{
+  "travels": [
+    {
+      "leader": "孟庆军",
+      "start_date": "2026-07-01",
+      "end_date": "2026-07-05",
+      "destination": "红沿河核电站",
+      "flight": "",
+      "note": "现场工作",
+      "id": "c1a6302b",
+      "name": "孟庆军"
+    },
+    {
+      "leader": "吴显东",
+      "start_date": "2026-07-01",
+      "end_date": "2026-07-03",
+      "destination": "江苏、山东",
+      "flight": "",
+      "note": "欧瑞、新奇生交流",
+      "id": "11ba9cf8",
+      "name": "吴显东"
+    },
+    {
+      "id": "cb43ffc4",
+      "leader": "裴红伟",
+      "destination": "重庆",
+      "start_date": "2026-07-09",
+      "end_date": "2026-07-10",
+      "purpose": "国产化核级仪控设备可靠性工作推进会",
+      "status": "upcoming",
+      "note": "与李明钢同行；下午北京-重庆",
+      "flight": "",
+      "name": "吴显东"
+    },
+    {
+      "id": "6c6ebf85",
+      "leader": "李明钢",
+      "destination": "重庆",
+      "start_date": "2026-07-09",
+      "end_date": "2026-07-10",
+      "purpose": "国产化核级仪控设备可靠性工作推进会",
+      "status": "upcoming",
+      "note": "与裴红伟同行；下午北京-重庆",
+      "flight": "",
+      "name": "吴显东"
+    },
+    {
+      "id": "travel_mq_0713",
+      "name": "孟庆军",
+      "destination": "北京-上海",
+      "start_date": "2026-07-13",
+      "end_date": "2026-07-15",
+      "reason": "数科公司取证工作对话会"
+    }
+  ],
+  "version": 3
+}
