@@ -1347,196 +1347,183 @@
       "status": "pending"
     },
     {
-      "id": "njadjo0w",
+      "title": "北京-上海出差",
+      "location": "上海",
+      "attendees": [
+        "李明钢"
+      ],
+      "primary_leader": "李明钢",
+      "description": "北京-上海出差",
+      "status": "tbd",
+      "id": "m_9c916f25"
+    },
+    {
       "date": "2026-07-13",
       "day": "周一",
-      "time": "全天",
-      "duration": 480,
-      "title": "数科公司取证第一次工作对话会",
-      "location": "丰台金茂大厦",
+      "time": null,
+      "duration": null,
+      "title": "休假",
+      "location": "-",
       "attendees": [
-        "孟庆军"
+        "吴显东"
       ],
-      "primary_leader": "孟庆军",
-      "description": "数科公司取证第一次工作对话会",
-      "status": "upcoming"
+      "primary_leader": "吴显东",
+      "id": "234c2925",
+      "description": "休假",
+      "status": "pending"
     },
     {
-      "id": "l21xpm31",
-      "date": "2026-07-14",
-      "day": "周二",
+      "date": "2026-07-13",
+      "day": "周一",
+      "time": "09:00",
+      "duration": 60,
+      "title": "现场标准化管理（陆丰5号机上行的标准化工作）",
+      "location": "C401",
+      "attendees": [
+        "裴红伟"
+      ],
+      "primary_leader": "裴红伟",
+      "id": "48180873",
+      "description": "现场标准化管理（陆丰5号机上行的标准化工作）",
+      "status": "pending"
+    },
+    {
+      "date": "2026-07-13",
+      "day": "周一",
+      "time": "09:00",
+      "duration": 120,
+      "title": "阿里云AI算力技术交流",
+      "location": "北京C309",
+      "attendees": [
+        "张春雷",
+        "施波"
+      ],
+      "primary_leader": "张春雷",
+      "id": "6ea1f2e9",
+      "description": "阿里云AI算力技术交流",
+      "status": "pending"
+    },
+    {
+      "date": "2026-07-13",
+      "day": "周一",
       "time": "10:00",
       "duration": 30,
-      "title": "新员工欢迎仪式",
+      "title": "新员工见面会",
       "location": "上海E308",
       "attendees": [
+        "孙永滨",
         "孟庆军"
       ],
       "primary_leader": "孟庆军",
-      "description": "新员工见面会（孙永滨、孟庆军）",
-      "status": "upcoming"
+      "id": "99fda12d",
+      "description": "新员工见面会",
+      "status": "pending"
     },
     {
-      "id": "vct92pef",
       "date": "2026-07-14",
       "day": "周二",
       "time": "10:30",
-      "duration": 120,
-      "title": "广上分领导开放日",
+      "duration": 90,
+      "title": "领导开放日",
       "location": "上海",
       "attendees": [
         "孟庆军"
       ],
       "primary_leader": "孟庆军",
-      "description": "广上分领导开放日",
-      "status": "upcoming"
+      "id": "c36d9791",
+      "description": "领导开放日",
+      "status": "pending"
     },
     {
-      "id": "j165kgjz",
+      "date": "2026-07-14",
+      "day": "周二",
+      "time": "14:00",
+      "duration": 60,
+      "title": "近期改造工作汇报",
+      "location": "C305",
+      "attendees": [
+        "武方杰"
+      ],
+      "primary_leader": "武方杰",
+      "id": "0d21951b",
+      "description": "近期改造工作汇报",
+      "status": "pending"
+    },
+    {
+      "date": "2026-07-14",
+      "day": "周二",
+      "time": "14:00",
+      "duration": 90,
+      "title": "物资与计划PG组双周会",
+      "location": "C401",
+      "attendees": [
+        "裴红伟"
+      ],
+      "primary_leader": "裴红伟",
+      "id": "7b565e7f",
+      "description": "物资与计划PG组双周会",
+      "status": "pending"
+    },
+    {
       "date": "2026-07-14",
       "day": "周二",
       "time": "14:00",
       "duration": 180,
-      "title": "三菱交流",
+      "title": "三菱电机到访交流",
       "location": "上海A415",
       "attendees": [
         "孟庆军",
         "李明钢"
       ],
       "primary_leader": "孟庆军",
-      "description": "三菱电机到访交流（孟庆军、李明钢）",
-      "status": "upcoming"
+      "id": "1b09121f",
+      "description": "三菱电机到访交流",
+      "status": "pending"
     },
     {
-      "id": "2ujmr2dm",
-      "date": "2026-07-15",
-      "day": "周三",
-      "time": "10:00",
-      "duration": 420,
-      "title": "乌兹别克斯坦本地仪控公司来访",
-      "location": "北京A301",
-      "attendees": [
-        "孟庆军",
-        "裴红伟"
-      ],
-      "primary_leader": "孟庆军",
-      "description": "乌兹别克斯坦本地仪控公司来访（孟总、裴总）",
-      "status": "upcoming"
-    },
-    {
-      "id": "z6yflf3u",
-      "date": "2026-07-13",
-      "day": "周一",
-      "time": "08:00",
-      "duration": 60,
-      "title": "数科周会",
-      "location": "北京C309",
-      "attendees": [
-        "孟庆军",
-        "张春雷",
-        "施波",
-        "李明钢",
-        "裴红伟",
-        "陈广",
-        "吴显东",
-        "沈玉文",
-        "武方杰"
-      ],
-      "primary_leader": "孟庆军",
-      "description": "数科周会（总经理部成员）",
-      "status": "upcoming"
-    },
-    {
-      "id": "izzghxpo",
-      "date": "2026-07-13",
-      "day": "周一",
-      "time": "14:00",
-      "duration": 120,
-      "title": "集团仪控专家组的讨论",
-      "location": "待定",
-      "attendees": [
-        "武方杰"
-      ],
-      "primary_leader": "武方杰",
-      "description": "集团仪控专家组的讨论",
-      "status": "upcoming"
-    },
-    {
-      "id": "3moy1kui",
       "date": "2026-07-14",
       "day": "周二",
-      "time": "14:00",
+      "time": "16:00",
       "duration": 60,
-      "title": "近期改造工作汇报",
-      "location": "北京C305",
+      "title": "风险管理PG组双周会",
+      "location": "C401",
       "attendees": [
-        "武方杰"
+        "裴红伟"
       ],
-      "primary_leader": "武方杰",
-      "description": "近期改造工作汇报",
-      "status": "upcoming"
+      "primary_leader": "裴红伟",
+      "id": "a16f5f85",
+      "description": "风险管理PG组双周会",
+      "status": "pending"
     },
     {
-      "id": "5cqvxz67",
-      "date": "2026-07-17",
-      "day": "周五",
-      "time": "09:00",
+      "date": "2026-07-15",
+      "day": "周三",
+      "time": "10:15",
       "duration": 60,
-      "title": "经验反馈PG组周会",
-      "location": "北京A401",
+      "title": "协同一体化平台建设专题会",
+      "location": "C401",
       "attendees": [
-        "武方杰"
+        "裴红伟"
       ],
-      "organizer": "纪婉月",
-      "primary_leader": "武方杰",
-      "description": "每周五 09:00-10:00",
-      "status": "upcoming",
-      "recurring": true
-    },
-    {
-      "id": "tye3x5bn",
-      "date": "2026-07-17",
-      "day": "周五",
-      "time": "10:30",
-      "duration": 60,
-      "title": "PCG周会",
-      "location": "北京A401",
-      "attendees": [
-        "武方杰"
-      ],
-      "primary_leader": "武方杰",
-      "description": "PCG周会",
-      "status": "upcoming"
-    },
-    {
-      "date": "2026-07-13",
-      "day": "周一",
-      "time": "14:00",
-      "duration": 120,
-      "title": "综合管理部部门工作述职",
-      "location": "北京C414",
-      "attendees": [
-        "沈玉文"
-      ],
-      "primary_leader": "沈玉文",
-      "description": "综合管理部部门工作述职",
-      "status": "upcoming",
-      "id": "m_1046af3b"
+      "primary_leader": "裴红伟",
+      "id": "e45c1571",
+      "description": "协同一体化平台建设专题会",
+      "status": "pending"
     },
     {
       "date": "2026-07-16",
       "day": "周四",
-      "time": "上午",
-      "duration": 240,
-      "title": "数科党委会",
-      "location": "上海、北京、深圳",
+      "time": "09:00",
+      "duration": 150,
+      "title": "数科科技委专题评审会",
+      "location": "北京C204",
       "attendees": [
-        "孟庆军"
+        "李明钢"
       ],
-      "primary_leader": "孟庆军",
-      "description": "数科党委会（数科党委委员）",
-      "status": "upcoming",
-      "id": "m_d34865e7"
+      "primary_leader": "李明钢",
+      "id": "13824021",
+      "description": "数科科技委专题评审会",
+      "status": "pending"
     },
     {
       "date": "2026-07-16",
@@ -1544,7 +1531,7 @@
       "time": "14:00",
       "duration": 120,
       "title": "数科党委书记讲党课暨七一表彰大会",
-      "location": "北京A301",
+      "location": "A301",
       "attendees": [
         "孟庆军",
         "张春雷",
@@ -1557,9 +1544,9 @@
         "武方杰"
       ],
       "primary_leader": "孟庆军",
-      "description": "数科党委书记讲党课暨七一表彰大会（党委委员、总经理部成员）",
-      "status": "upcoming",
-      "id": "m_c5cc3e91"
+      "id": "1b3a92cd",
+      "description": "数科党委书记讲党课暨七一表彰大会",
+      "status": "pending"
     },
     {
       "date": "2026-07-17",
@@ -1580,9 +1567,9 @@
         "武方杰"
       ],
       "primary_leader": "孟庆军",
-      "description": "广利核班子碰头会（总经理部成员）",
-      "status": "upcoming",
-      "id": "m_921fc0e9"
+      "id": "1987ea70",
+      "description": "广利核班子碰头会",
+      "status": "pending"
     },
     {
       "date": "2026-07-17",
@@ -1603,16 +1590,209 @@
         "武方杰"
       ],
       "primary_leader": "孟庆军",
-      "description": "广利核双周会（总经理部成员、各部门负责人）",
-      "status": "upcoming",
-      "id": "m_684ab399"
+      "id": "cd45e1ae",
+      "description": "广利核双周会",
+      "status": "pending"
     },
     {
       "date": "2026-07-17",
       "day": "周五",
+      "time": "14:00",
+      "duration": 90,
+      "title": "数科总经理办公会",
+      "location": "上海、北京、深圳",
+      "attendees": [
+        "孟庆军"
+      ],
+      "primary_leader": "孟庆军",
+      "id": "efa3de74",
+      "description": "数科总经理办公会",
+      "status": "pending"
+    },
+    {
+      "date": "2026-07-17",
+      "day": "周五",
+      "time": "14:00",
+      "duration": 90,
+      "title": "工程中心优秀青年员工分享",
+      "location": "A301",
+      "attendees": [
+        "裴红伟"
+      ],
+      "primary_leader": "裴红伟",
+      "id": "a769d9f4",
+      "description": "工程中心优秀青年员工分享",
+      "status": "pending"
+    },
+    {
+      "id": "8e3c6794",
+      "title": "安环组讨论",
+      "date": "2026-07-15",
+      "day": "周三",
+      "time": "09:00",
+      "duration": 60,
+      "location": "C305",
+      "primary_leader": "武方杰",
+      "attendees": [
+        "武方杰"
+      ],
+      "description": "安环组讨论",
+      "status": "confirmed"
+    },
+    {
+      "id": "c2c645bb",
+      "title": "算法块问题讨论",
+      "date": "2026-07-15",
+      "day": "周三",
+      "time": "10:00",
+      "duration": 60,
+      "location": "待定",
+      "primary_leader": "武方杰",
+      "attendees": [
+        "武方杰"
+      ],
+      "description": "算法块问题讨论",
+      "status": "tbd"
+    },
+    {
+      "id": "c94360b7",
+      "title": "安全管理培训",
+      "date": "2026-07-17",
+      "day": "周五",
+      "time": "14:30",
+      "duration": 90,
+      "location": "海淀区青龙桥办公中心",
+      "primary_leader": "武方杰",
+      "attendees": [
+        "武方杰"
+      ],
+      "description": "安全管理培训",
+      "status": "confirmed"
+    },
+    {
+      "id": "d9bd5f93",
+      "date": "2026-07-14",
+      "day": "周二",
+      "time": "09:00",
+      "duration": 120,
+      "title": "阿里云AI算力技术交流",
+      "location": "北京C309",
+      "attendees": [
+        "张春雷",
+        "施波"
+      ],
+      "primary_leader": "张春雷",
+      "description": "阿里云AI算力技术交流",
+      "status": "pending"
+    },
+    {
+      "id": "3ce6864b",
+      "date": "2026-07-14",
+      "day": "周二",
+      "time": "10:00",
+      "duration": 30,
+      "title": "新员工见面会",
+      "location": "上海E308",
+      "attendees": [
+        "孙永滨",
+        "孟庆军"
+      ],
+      "primary_leader": "孟庆军",
+      "description": "新员工见面会",
+      "status": "pending"
+    },
+    {
+      "id": "29e14613",
+      "date": "2026-07-15",
+      "day": "周三",
+      "time": "全天",
+      "duration": 480,
+      "title": "乌兹别克斯坦仪控公司来访交流",
+      "location": "北京A301、上海",
+      "attendees": [
+        "孟庆军",
+        "裴红伟"
+      ],
+      "primary_leader": "孟庆军",
+      "description": "乌兹别克斯坦仪控公司来访交流",
+      "status": "pending"
+    },
+    {
+      "id": "40ea36fc",
+      "date": "2026-07-16",
+      "day": "周四",
+      "time": "09:00",
+      "duration": 120,
+      "title": "广上分双周会",
+      "location": "北京&上海",
+      "attendees": [
+        "沈玉文"
+      ],
+      "primary_leader": "沈玉文",
+      "description": "广上分双周会",
+      "status": "pending"
+    },
+    {
+      "id": "6f9a5691",
+      "date": "2026-07-16",
+      "day": "周四",
+      "time": "上午",
+      "duration": 180,
+      "title": "数科党委会",
+      "location": "上海、北京、深圳",
+      "attendees": [
+        "孟庆军"
+      ],
+      "primary_leader": "孟庆军",
+      "description": "数科党委会",
+      "status": "pending"
+    },
+    {
+      "id": "dabb03a8",
+      "date": "2026-07-16",
+      "day": "周四",
+      "time": "09:00",
+      "duration": 90,
+      "title": "广利核双周会",
+      "location": "北京C309",
+      "attendees": [
+        "孟庆军",
+        "张春雷",
+        "施波",
+        "李明钢",
+        "裴红伟",
+        "陈广",
+        "吴显东",
+        "沈玉文",
+        "武方杰",
+        "各部门负责人"
+      ],
+      "primary_leader": "孟庆军",
+      "description": "广利核双周会",
+      "status": "pending"
+    },
+    {
+      "id": "b162a7e4",
+      "date": "2026-07-17",
+      "day": "周五",
+      "time": "09:00",
+      "duration": 180,
+      "title": "工信部\"一条龙\"项目验收会",
+      "location": "A301",
+      "attendees": [
+        "李明钢"
+      ],
+      "primary_leader": "李明钢",
+      "description": "工信部\"一条龙\"项目验收会",
+      "status": "pending"
+    },
+    {
+      "id": "c1918159",
+      "date": "2026-07-17",
+      "day": "周五",
       "time": "10:30",
       "duration": 90,
-      "title": "广利核安委会",
+      "title": "广利核内审监察出口会",
       "location": "北京C309",
       "attendees": [
         "孟庆军",
@@ -1626,55 +1806,9 @@
         "武方杰"
       ],
       "primary_leader": "孟庆军",
-      "description": "广利核安委会（广利核总经理部成员）",
-      "status": "upcoming",
-      "id": "m_404a7c82"
-    },
-    {
-      "date": "2026-07-17",
-      "day": "周五",
-      "time": "14:00",
-      "duration": 120,
-      "title": "数科总经理办公会",
-      "location": "上海、北京、深圳",
-      "attendees": [
-        "孟庆军",
-        "张春雷",
-        "施波",
-        "李明钢",
-        "裴红伟",
-        "陈广",
-        "吴显东",
-        "沈玉文",
-        "武方杰"
-      ],
-      "primary_leader": "孟庆军",
-      "description": "数科总经理办公会（数科总经理部领导）",
-      "status": "upcoming",
-      "id": "m_e4764442"
-    },
-    {
-      "title": "休假（7/13-17）",
-      "location": "北京",
-      "attendees": [
-        "吴显东"
-      ],
-      "primary_leader": "吴显东",
-      "description": "休假（7/13-17）",
-      "status": "tbd",
-      "id": "m_a3d39529"
-    },
-    {
-      "title": "北京-上海出差",
-      "location": "上海",
-      "attendees": [
-        "李明钢"
-      ],
-      "primary_leader": "李明钢",
-      "description": "北京-上海出差",
-      "status": "tbd",
-      "id": "m_9c916f25"
+      "description": "广利核内审监察出口会",
+      "status": "pending"
     }
   ],
-  "version": 9
+  "version": 14
 }

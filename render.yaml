@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: guanglihemeeting
+    env: python
+    region: hongkong
+    buildCommand: pip install -r requirements.txt
+    startCommand: python dashboard_server.py
+    healthCheckPath: /
+    autoDeploy: true
+    diskPath: null

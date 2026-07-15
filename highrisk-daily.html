@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>高风险作业每日填报</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #667eea;
+            --primary-dark: #5a67d8;
+            --danger: #f56565;
+            --success: #48bb78;
+            --warning: #ed8936;
+            --bg: #f7fafc;
+            --card: #ffffff;
+            --text: #2d3748;
+            --text2: #718096;
+            --border: #e2e8f0;
+            --shadow: 0 1px 3px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+            --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+            --radius: 8px;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* ── 导航栏 ── */
+        header {
+            background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+            color: white;
+            padding: 12px 16px;
+            box-shadow: var(--shadow-lg);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .header-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--danger), #c53030);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            box-shadow: 0 4px 12px rgba(245, 101, 101, 0.3);
+            flex-shrink: 0;
+        }
+        
+        .header-title h1 {
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: -0.025em;
+            white-space: nowrap;
+        }
+        
+        .header-title p {
+            font-size: 11px;
+            color: rgba(255,255,255,0.6);
+            margin-top: 1px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .header-nav {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        
+        .nav-btn {
+            padding: 7px 12px;
+            border-radius: var(--radius);
+            font-size: 13px;
+            color: rgba(255,255,255,0.85);
+            text-decoration: none;
+            transition: all 0.2s;
+            border: 1px solid rgba(255,255,255,0.15);
+            white-space: nowrap;
+        }
+        
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+        
+        .nav-btn.primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+        
+        .nav-btn.primary:hover {
+            background: var(--primary-dark);
+        }
+        
+        /* ── 主内容区 ── */
+        .main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+        
+        /* ── 日期选择卡片 ── */
+        .date-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 16px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .date-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text);
+            white-space: nowrap;
+        }
+        
+        .date-input {
+            padding: 12px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 16px;
+            font-family: inherit;
+            color: var(--text);
+            background: white;
+            flex: 1;
+            min-width: 140px;
+            max-width: 200px;
+            transition: all 0.2s;
+        }
+        
+        .date-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .btn {
+            padding: 12px 16px;
+            border-radius: var(--radius);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            border: none;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+        
+        .btn-secondary {
+            background: #edf2f7;
+            color: var(--text);
+        }
+        
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .btn-danger {
+            background: #fed7d7;
+            color: #c53030;
+        }
+        
+        .btn-danger:hover {
+            background: #feb2b2;
+        }
+        
+        .loading-text {
+            font-size: 13px;
+            color: var(--text2);
+            display: none;
+        }
+        
+        .loading-text.show {
+            display: inline;
+        }
+        
+        /* ── 任务列表卡片 ── */
+        .task-list-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+            gap: 12px;
+        }
+        
+        .card-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .task-count {
+            background: var(--primary);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        /* ── 任务行 ── */
+        .task-row {
+            background: #f7fafc;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: all 0.2s;
+        }
+        
+        .task-row:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .task-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        
+        .task-number {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary);
+            background: rgba(102, 126, 234, 0.1);
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+        
+        .task-delete {
+            font-size: 12px;
+            color: var(--danger);
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 4px;
+            transition: all 0.15s;
+        }
+        
+        .task-delete:hover {
+            background: #fed7d7;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        
+        @media (min-width: 640px) {
+            .form-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (min-width: 1024px) {
+            .form-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        
+        .form-group.col-2 {
+            grid-column: span 2;
+        }
+        
+        @media (max-width: 639px) {
+            .form-group.col-2 {
+                grid-column: span 1;
+            }
+        }
+        
+        .form-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text2);
+        }
+        
+        .form-label .required {
+            color: var(--danger);
+            margin-left: 2px;
+        }
+        
+        .form-input, .form-select {
+            padding: 12px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 16px;
+            font-family: inherit;
+            color: var(--text);
+            background: white;
+            transition: all 0.2s;
+        }
+        
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        /* ── 空状态 ── */
+        .empty-state {
+            text-align: center;
+            padding: 40px 24px;
+            color: var(--text2);
+        }
+        
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+        
+        .empty-state p {
+            font-size: 14px;
+        }
+        
+        /* ── 底部操作栏 ── */
+        .action-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        
+        .action-left {
+            font-size: 14px;
+            color: var(--text2);
+        }
+        
+        .action-left strong {
+            color: var(--text);
+            font-size: 18px;
+            margin: 0 4px;
+        }
+        
+        .action-right {
+            display: flex;
+            gap: 10px;
+        }
+        
+        /* ── Toast ── */
+        .toast {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            left: 16px;
+            padding: 14px 20px;
+            border-radius: var(--radius);
+            font-size: 14px;
+            font-weight: 500;
+            color: white;
+            z-index: 1000;
+            transform: translateY(-150%);
+            transition: transform 0.3s ease;
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+        }
+        
+        .toast.show {
+            transform: translateY(0);
+        }
+        
+        .toast.success {
+            background: var(--success);
+        }
+        
+        .toast.error {
+            background: var(--danger);
+        }
+        
+        /* ── 移动端响应式 ── */
+        @media (max-width: 640px) {
+            header {
+                padding: 10px 12px;
+            }
+            
+            .header-content {
+                flex-wrap: wrap;
+            }
+            
+            .header-icon {
+                width: 32px;
+                height: 32px;
+                font-size: 16px;
+                border-radius: 8px;
+            }
+            
+            .header-title h1 {
+                font-size: 14px;
+            }
+            
+            .header-title p {
+                display: none;
+            }
+            
+            .nav-btn {
+                padding: 6px 10px;
+                font-size: 12px;
+            }
+            
+            .main {
+                padding: 12px;
+            }
+            
+            .date-card {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .date-input {
+                max-width: 100%;
+            }
+            
+            .date-card .btn {
+                justify-content: center;
+            }
+            
+            .card-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .card-title {
+                font-size: 14px;
+            }
+            
+            .task-row {
+                padding: 14px;
+            }
+            
+            .action-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .action-left {
+                text-align: center;
+            }
+            
+            .action-right {
+                flex-direction: column;
+            }
+            
+            .action-right .btn {
+                justify-content: center;
+                padding: 14px;
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <header>
+        <div class="header-content">
+            <div class="header-left">
+                <div class="header-icon">⚠️</div>
+                <div class="header-title">
+                    <h1>高风险作业填报</h1>
+                    <p>如实填写当日高风险作业</p>
+                </div>
+            </div>
+            <div class="header-nav">
+                <a href="javascript:void(0)" class="nav-btn" onclick="openDing()">🤖 钉钉</a>
+                <a href="/highrisk/dashboard" class="nav-btn">📊 看板</a>
+                <a href="/" class="nav-btn primary">🏠 首页</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容 -->
+    <main class="main">
+        <!-- 日期选择 -->
+        <div class="date-card">
+            <span class="date-label">📅 填报日期</span>
+            <input type="date" id="taskDate" class="date-input">
+            <button class="btn btn-secondary" onclick="loadTodayTasks()">
+                <span>🔄</span> 加载
+            </button>
+            <span id="loadingIndicator" class="loading-text">加载中...</span>
+        </div>
+
+        <!-- 任务列表 -->
+        <div class="task-list-card">
+            <div class="card-header">
+                <div class="card-title">
+                    📝 任务列表
+                    <span class="task-count" id="taskCountBadge">0</span>
+                </div>
+                <button class="btn btn-primary" onclick="addNewRow()">
+                    <span>+</span> 添加任务
+                </button>
+            </div>
+            
+            <div id="taskList">
+                <!-- 动态生成的任务行 -->
+            </div>
+            
+            <div id="emptyState" class="empty-state">
+                <div class="empty-state-icon">📋</div>
+                <p>暂无任务，点击添加</p>
+            </div>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="action-bar">
+            <div class="action-left">
+                共 <strong id="taskCount">0</strong> 项任务
+            </div>
+            <div class="action-right">
+                <button class="btn btn-secondary" onclick="pushToDingTalk()">📤 推送钉钉</button>
+                <button class="btn btn-secondary" onclick="saveDraft()">💾 草稿</button>
+                <button class="btn btn-primary" onclick="submitAll()">✓ 提交</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <!-- 钉钉机器人设置弹窗 -->
+    <div id="dingModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;align-items:center;justify-content:center;" onclick="if(event.target===this)closeDing()">
+        <div style="background:#fff;border-radius:12px;padding:24px;width:90%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,0.3);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+                <h2 style="font-size:17px;font-weight:700;color:#2d3748;">🤖 钉钉机器人设置</h2>
+                <span style="cursor:pointer;font-size:22px;color:#718096;line-height:1;" onclick="closeDing()">×</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:14px;">
+                <div>
+                    <label style="display:block;font-size:12px;font-weight:600;color:#4a5568;margin-bottom:4px;">Webhook 地址</label>
+                    <input id="dingWebhook" type="text" placeholder="https://oapi.dingtalk.com/robot/send?access_token=..." style="width:100%;padding:10px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;box-sizing:border-box;">
+                </div>
+                <div>
+                    <label style="display:block;font-size:12px;font-weight:600;color:#4a5568;margin-bottom:4px;">加签密钥（可选）</label>
+                    <input id="dingSecret" type="password" placeholder="机器人安全设置中的签名密钥" style="width:100%;padding:10px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;box-sizing:border-box;">
+                </div>
+                <div>
+                    <label style="display:block;font-size:12px;font-weight:600;color:#4a5568;margin-bottom:4px;">每日自动推送时间</label>
+                    <input id="dingPushTime" type="time" value="08:30" style="padding:8px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;">
+                </div>
+                <div id="dingStatus" style="font-size:12px;color:#718096;"></div>
+            </div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px;">
+                <button class="btn btn-secondary" onclick="closeDing()">取消</button>
+                <button class="btn btn-primary" onclick="saveDingConfig()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let tasks = [];
+
+        // 初始化日期为今天
+        document.getElementById('taskDate').value = new Date().toISOString().split('T')[0];
+
+        function generateId() {
+            return Math.random().toString(36).substr(2, 8);
+        }
+
+        function addNewRow(existingTask = null) {
+            const taskId = existingTask ? existingTask.id : generateId();
+            const seqNo = existingTask ? existingTask.seq_no : tasks.length + 1;
+            
+            const task = existingTask || {
+                id: taskId,
+                seq_no: seqNo,
+                task_type: '',
+                task_time: '',
+                task_location: '',
+                task_content: '',
+                task_leader: '',
+                guardian: '',
+                is_approved: '是'
+            };
+            
+            if (!existingTask) {
+                tasks.push(task);
+            }
+            
+            const row = document.createElement('div');
+            row.className = 'task-row';
+            row.id = `row-${taskId}`;
+            row.innerHTML = `
+                <div class="task-header">
+                    <span class="task-number">任务 #${seqNo}</span>
+                    <span class="task-delete" onclick="deleteRow('${taskId}')">🗑️ 删除</span>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">作业类型<span class="required">*</span></label>
+                        <input type="text" id="type-${taskId}" class="form-input" placeholder="请填写作业类型，如：焊接、动火作业" 
+                               value="${task.task_type}" onchange="updateTask('${taskId}')">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">作业时间<span class="required">*</span></label>
+                        <input type="text" id="time-${taskId}" class="form-input" placeholder="如：7月14日 8点-17点" 
+                               value="${task.task_time}" onchange="updateTask('${taskId}')">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">作业地点<span class="required">*</span></label>
+                        <input type="text" id="location-${taskId}" class="form-input" placeholder="如：5号楼1-3层" 
+                               value="${task.task_location}" onchange="updateTask('${taskId}')">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">流程完成<span class="required">*</span></label>
+                        <select id="approved-${taskId}" class="form-select" onchange="updateTask('${taskId}')">
+                            <option value="是" ${task.is_approved === '是' ? 'selected' : ''}>是</option>
+                            <option value="否" ${task.is_approved === '否' ? 'selected' : ''}>否</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-2">
+                        <label class="form-label">作业内容<span class="required">*</span></label>
+                        <input type="text" id="content-${taskId}" class="form-input" placeholder="如：切割桥架" 
+                               value="${task.task_content}" onchange="updateTask('${taskId}')">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">现场负责人<span class="required">*</span></label>
+                        <input type="text" id="leader-${taskId}" class="form-input" placeholder="负责人姓名" 
+                               value="${task.task_leader}" onchange="updateTask('${taskId}')">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">监护人<span class="required">*</span></label>
+                        <input type="text" id="guardian-${taskId}" class="form-input" placeholder="监护人姓名" 
+                               value="${task.guardian}" onchange="updateTask('${taskId}')">
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('taskList').appendChild(row);
+            document.getElementById('emptyState').style.display = 'none';
+            updateTaskCount();
+        }
+
+        function updateTask(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (task) {
+                task.task_type = document.getElementById(`type-${taskId}`).value;
+                task.task_time = document.getElementById(`time-${taskId}`).value;
+                task.task_location = document.getElementById(`location-${taskId}`).value;
+                task.task_content = document.getElementById(`content-${taskId}`).value;
+                task.task_leader = document.getElementById(`leader-${taskId}`).value;
+                task.guardian = document.getElementById(`guardian-${taskId}`).value;
+                task.is_approved = document.getElementById(`approved-${taskId}`).value;
+            }
+        }
+
+        function deleteRow(taskId) {
+            if (confirm('确定删除此任务吗？')) {
+                tasks = tasks.filter(t => t.id !== taskId);
+                document.getElementById(`row-${taskId}`).remove();
+                
+                tasks.forEach((t, i) => {
+                    t.seq_no = i + 1;
+                });
+                
+                refreshTaskList();
+                updateTaskCount();
+            }
+        }
+
+        function refreshTaskList() {
+            document.getElementById('taskList').innerHTML = '';
+            if (tasks.length === 0) {
+                document.getElementById('emptyState').style.display = 'block';
+            } else {
+                document.getElementById('emptyState').style.display = 'none';
+                tasks.forEach(task => addNewRow(task));
+            }
+        }
+
+        function updateTaskCount() {
+            const count = tasks.length;
+            document.getElementById('taskCount').textContent = count;
+            document.getElementById('taskCountBadge').textContent = count;
+        }
+
+        async function loadTodayTasks() {
+            const date = document.getElementById('taskDate').value;
+            if (!date) {
+                showToast('请先选择日期', 'error');
+                return;
+            }
+            
+            document.getElementById('loadingIndicator').classList.add('show');
+            
+            try {
+                const resp = await fetch(`/api/highrisk/tasks?date=${date}`);
+                const data = await resp.json();
+                
+                tasks = data.tasks.map(t => ({
+                    id: t.id,
+                    seq_no: t.seq_no,
+                    task_type: t.task_type,
+                    task_time: t.task_time,
+                    task_location: t.task_location,
+                    task_content: t.task_content,
+                    task_leader: t.task_leader,
+                    guardian: t.guardian,
+                    is_approved: t.is_approved
+                }));
+                
+                refreshTaskList();
+                updateTaskCount();
+                
+                if (tasks.length > 0) {
+                    showToast(`已加载 ${tasks.length} 条记录`);
+                } else {
+                    showToast('该日期暂无数据');
+                }
+            } catch (e) {
+                showToast('加载失败：' + e.message, 'error');
+            } finally {
+                document.getElementById('loadingIndicator').classList.remove('show');
+            }
+        }
+
+        async function submitAll() {
+            if (tasks.length === 0) {
+                showToast('请至少添加一项任务', 'error');
+                return;
+            }
+            
+            for (let task of tasks) {
+                if (!task.task_type || !task.task_time || !task.task_location || 
+                    !task.task_content || !task.task_leader || !task.guardian) {
+                    showToast(`任务 #${task.seq_no} 有必填项未填写`, 'error');
+                    return;
+                }
+            }
+            
+            const date = document.getElementById('taskDate').value;
+            
+            try {
+                const existing = await fetch(`/api/highrisk/tasks?date=${date}`).then(r => r.json());
+                for (let old of existing.tasks) {
+                    await fetch(`/api/highrisk/tasks/${old.id}`, { method: 'DELETE' });
+                }
+                
+                for (let task of tasks) {
+                    await fetch('/api/highrisk/tasks', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            date: date,
+                            seq_no: task.seq_no,
+                            task_type: task.task_type,
+                            task_time: task.task_time,
+                            task_location: task.task_location,
+                            task_content: task.task_content,
+                            task_leader: task.task_leader,
+                            guardian: task.guardian,
+                            is_approved: task.is_approved
+                        })
+                    });
+                }
+                
+                showToast('提交成功！');
+                localStorage.removeItem('highrisk_draft');
+            } catch (e) {
+                showToast('提交失败：' + e.message, 'error');
+            }
+        }
+
+        function saveDraft() {
+            localStorage.setItem('highrisk_draft', JSON.stringify({
+                date: document.getElementById('taskDate').value,
+                tasks: tasks
+            }));
+            showToast('草稿已保存');
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast ' + type;
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function openDing() {
+            document.getElementById('dingModal').style.display = 'flex';
+            loadDingConfig();
+        }
+
+        function closeDing() {
+            document.getElementById('dingModal').style.display = 'none';
+        }
+
+        async function loadDingConfig() {
+            try {
+                const data = await fetch('/api/highrisk/config').then(r => r.json());
+                document.getElementById('dingWebhook').value = '';
+                document.getElementById('dingSecret').value = '';
+                document.getElementById('dingPushTime').value = data.auto_push_time || '08:30';
+                const wh = data.dingtalk_webhook_set ? '✅ Webhook 已配置' : '⚠️ Webhook 未配置';
+                const sc = data.dingtalk_secret_set ? '（已启用加签）' : '';
+                const last = data.last_push_date ? ` ｜ 上次推送：${data.last_push_date}` : '';
+                document.getElementById('dingStatus').textContent = wh + sc + last;
+            } catch (e) {
+                document.getElementById('dingStatus').textContent = '加载配置失败：' + e.message;
+            }
+        }
+
+        async function saveDingConfig() {
+            const webhook = document.getElementById('dingWebhook').value.trim();
+            const secret = document.getElementById('dingSecret').value.trim();
+            const autoPushTime = document.getElementById('dingPushTime').value;
+            if (!webhook) {
+                showToast('请填写 Webhook 地址', 'error');
+                return;
+            }
+            try {
+                const resp = await fetch('/api/highrisk/config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        dingtalk_webhook: webhook,
+                        dingtalk_secret: secret,
+                        auto_push_time: autoPushTime
+                    })
+                });
+                const data = await resp.json();
+                if (data.success) {
+                    showToast('钉钉配置已保存');
+                    closeDing();
+                } else {
+                    showToast('保存失败：' + (data.detail || data.message), 'error');
+                }
+            } catch (e) {
+                showToast('保存失败：' + e.message, 'error');
+            }
+        }
+
+        async function pushToDingTalk() {
+            const date = document.getElementById('taskDate').value;
+            if (!date) {
+                showToast('请先选择填报日期', 'error');
+                return;
+            }
+            try {
+                const resp = await fetch(`/api/highrisk/dingtalk/push?date=${date}`, { method: 'POST' });
+                const data = await resp.json();
+                if (data.success) {
+                    showToast(data.message);
+                } else {
+                    showToast((data.detail || data.message || '推送失败'), 'error');
+                }
+            } catch (e) {
+                showToast('推送异常：' + e.message, 'error');
+            }
+        }
+
+        window.onload = function() {
+            const draft = localStorage.getItem('highrisk_draft');
+            if (draft) {
+                const data = JSON.parse(draft);
+                if (data.date === document.getElementById('taskDate').value) {
+                    tasks = data.tasks;
+                    refreshTaskList();
+                    updateTaskCount();
+                }
+            }
+        };
+    </script>
+</body>
+</html>

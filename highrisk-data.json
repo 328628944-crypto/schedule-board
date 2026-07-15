@@ -1,0 +1,19 @@
+{
+  "records": [
+    {
+      "id": "0f8f397e",
+      "date": "2026-07-15",
+      "seq_no": 1,
+      "task_type": "动火",
+      "task_time": "2026.7.11",
+      "task_location": "C401",
+      "task_content": "炒菜",
+      "task_leader": "贾",
+      "guardian": "以",
+      "is_approved": "是",
+      "created_at": "2026-07-15T11:22:43.690785",
+      "updated_at": "2026-07-15T11:22:43.690816"
+    }
+  ],
+  "version": 13
+}

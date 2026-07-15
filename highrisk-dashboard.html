@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>高风险作业汇总看板</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #667eea;
+            --primary-dark: #5a67d8;
+            --danger: #f56565;
+            --success: #48bb78;
+            --warning: #ed8936;
+            --bg: #f7fafc;
+            --card: #ffffff;
+            --text: #2d3748;
+            --text2: #718096;
+            --border: #e2e8f0;
+            --shadow: 0 1px 3px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+            --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+            --radius: 8px;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* ── 导航栏 ── */
+        header {
+            background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+            color: white;
+            padding: 12px 16px;
+            box-shadow: var(--shadow-lg);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .header-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--danger), #c53030);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            box-shadow: 0 4px 12px rgba(245, 101, 101, 0.3);
+            flex-shrink: 0;
+        }
+        
+        .header-title h1 {
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: -0.025em;
+            white-space: nowrap;
+        }
+        
+        .header-title p {
+            font-size: 11px;
+            color: rgba(255,255,255,0.6);
+            margin-top: 1px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .header-nav {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        
+        .nav-btn {
+            padding: 7px 12px;
+            border-radius: var(--radius);
+            font-size: 13px;
+            color: rgba(255,255,255,0.85);
+            text-decoration: none;
+            transition: all 0.2s;
+            border: 1px solid rgba(255,255,255,0.15);
+            white-space: nowrap;
+        }
+        
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+        
+        .nav-btn.primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+        
+        .nav-btn.primary:hover {
+            background: var(--primary-dark);
+        }
+        
+        /* ── 主内容区 ── */
+        .main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+        
+        /* ── 统计卡片 ── */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        @media (min-width: 1024px) {
+            .stats-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 20px;
+            }
+        }
+        
+        .stat-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 16px;
+            transition: all 0.2s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        @media (min-width: 1024px) {
+            .stat-card {
+                padding: 24px;
+            }
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: var(--text2);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        @media (min-width: 1024px) {
+            .stat-label {
+                font-size: 13px;
+            }
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1;
+        }
+        
+        @media (min-width: 1024px) {
+            .stat-value {
+                font-size: 36px;
+            }
+        }
+        
+        .stat-card.today .stat-value { color: var(--text); }
+        .stat-card.week .stat-value { color: var(--primary); }
+        .stat-card.rate .stat-value { color: var(--success); }
+        .stat-card.pending .stat-value { color: var(--danger); }
+        
+        /* ── 两栏布局 ── */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+        
+        @media (min-width: 1024px) {
+            .content-grid {
+                grid-template-columns: 300px 1fr;
+                gap: 24px;
+            }
+        }
+        
+        /* ── 左侧日期列表 ── */
+        .date-panel {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 16px;
+        }
+        
+        @media (min-width: 1024px) {
+            .date-panel {
+                padding: 20px;
+                height: fit-content;
+                position: sticky;
+                top: 88px;
+            }
+        }
+        
+        .panel-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .date-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        @media (min-width: 1024px) {
+            .date-list {
+                max-height: calc(100vh - 200px);
+            }
+        }
+        
+        .date-item {
+            padding: 12px;
+            border-radius: var(--radius);
+            background: #f7fafc;
+            border: 1.5px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .date-item:hover {
+            background: #edf2f7;
+            border-color: var(--border);
+        }
+        
+        .date-item.active {
+            background: rgba(102, 126, 234, 0.08);
+            border-color: var(--primary);
+        }
+        
+        .date-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+        
+        .date-text {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+        }
+        
+        .date-count {
+            font-size: 11px;
+            color: var(--text2);
+        }
+        
+        .date-badges {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 500;
+        }
+        
+        .badge-success {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        
+        .badge-danger {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+        
+        .badge-empty {
+            background: #e2e8f0;
+            color: var(--text2);
+        }
+        
+        /* ── 右侧详情 ── */
+        .detail-panel {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 16px;
+        }
+        
+        @media (min-width: 1024px) {
+            .detail-panel {
+                padding: 24px;
+            }
+        }
+        
+        .detail-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        
+        @media (min-width: 1024px) {
+            .detail-header {
+                margin-bottom: 20px;
+                padding-bottom: 16px;
+            }
+        }
+        
+        .detail-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text);
+        }
+        
+        @media (min-width: 1024px) {
+            .detail-title {
+                font-size: 16px;
+            }
+        }
+        
+        .detail-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 10px 14px;
+            border-radius: var(--radius);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            border: none;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+        
+        @media (min-width: 1024px) {
+            .btn {
+                padding: 8px 16px;
+            }
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+        
+        .btn-secondary {
+            background: #edf2f7;
+            color: var(--text);
+        }
+        
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+        
+        /* ── 表格 ── */
+        .table-container {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+        
+        @media (min-width: 1024px) {
+            .data-table {
+                font-size: 13px;
+            }
+        }
+        
+        .data-table th {
+            background: #f7fafc;
+            padding: 10px 8px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text2);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 2px solid var(--border);
+            white-space: nowrap;
+        }
+        
+        @media (min-width: 1024px) {
+            .data-table th {
+                padding: 12px;
+                font-size: 11px;
+            }
+        }
+        
+        .data-table td {
+            padding: 12px 8px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+        }
+        
+        @media (min-width: 1024px) {
+            .data-table td {
+                padding: 14px 12px;
+            }
+        }
+        
+        .data-table tr:hover {
+            background: #f7fafc;
+        }
+        
+        .cell-type {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 500;
+            background: #e6fffa;
+            color: #234e52;
+        }
+        
+        @media (min-width: 1024px) {
+            .cell-type {
+                font-size: 12px;
+            }
+        }
+        
+        .cell-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+        
+        @media (min-width: 1024px) {
+            .cell-status {
+                font-size: 12px;
+            }
+        }
+        
+        .cell-status.done {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        
+        .cell-status.pending {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+        
+        /* ── 空状态 ── */
+        .empty-state {
+            text-align: center;
+            padding: 40px 24px;
+            color: var(--text2);
+        }
+        
+        @media (min-width: 1024px) {
+            .empty-state {
+                padding: 60px 24px;
+            }
+        }
+        
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+            opacity: 0.3;
+        }
+        
+        @media (min-width: 1024px) {
+            .empty-state-icon {
+                font-size: 64px;
+                margin-bottom: 16px;
+            }
+        }
+        
+        .empty-state-text {
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+        
+        @media (min-width: 1024px) {
+            .empty-state-text {
+                font-size: 15px;
+                margin-bottom: 20px;
+            }
+        }
+        
+        /* ── Toast ── */
+        .toast {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            left: 16px;
+            padding: 14px 20px;
+            border-radius: var(--radius);
+            font-size: 14px;
+            font-weight: 500;
+            color: white;
+            z-index: 1000;
+            transform: translateY(-150%);
+            transition: transform 0.3s ease;
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+        }
+        
+        .toast.show {
+            transform: translateY(0);
+        }
+        
+        .toast.success {
+            background: var(--success);
+        }
+        
+        .toast.error {
+            background: var(--danger);
+        }
+        
+        /* ── 移动端响应式 ── */
+        @media (max-width: 640px) {
+            header {
+                padding: 10px 12px;
+            }
+            
+            .header-icon {
+                width: 32px;
+                height: 32px;
+                font-size: 16px;
+                border-radius: 8px;
+            }
+            
+            .header-title h1 {
+                font-size: 14px;
+            }
+            
+            .header-title p {
+                display: none;
+            }
+            
+            .nav-btn {
+                padding: 6px 10px;
+                font-size: 12px;
+            }
+            
+            .main {
+                padding: 12px;
+            }
+            
+            .stat-card {
+                padding: 14px;
+            }
+            
+            .stat-value {
+                font-size: 24px;
+            }
+            
+            .date-panel {
+                padding: 14px;
+            }
+            
+            .panel-title {
+                font-size: 13px;
+            }
+            
+            .date-item {
+                padding: 10px;
+            }
+            
+            .detail-panel {
+                padding: 14px;
+            }
+            
+            .detail-title {
+                font-size: 14px;
+            }
+            
+            .detail-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .detail-actions {
+                justify-content: stretch;
+            }
+            
+            .detail-actions .btn {
+                flex: 1;
+                justify-content: center;
+                padding: 12px;
+            }
+            
+            .data-table {
+                font-size: 11px;
+            }
+            
+            .data-table th,
+            .data-table td {
+                padding: 10px 6px;
+            }
+            
+            .cell-type,
+            .cell-status {
+                font-size: 10px;
+                padding: 3px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <header>
+        <div class="header-content">
+            <div class="header-left">
+                <div class="header-icon">📊</div>
+                <div class="header-title">
+                    <h1>高风险作业汇总</h1>
+                    <p>实时汇总与统计分析</p>
+                </div>
+            </div>
+            <div class="header-nav">
+                <a href="/highrisk/daily" class="nav-btn">📝 填报</a>
+                <a href="/" class="nav-btn primary">🏠 首页</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容 -->
+    <main class="main">
+        <!-- 统计卡片 -->
+        <div class="stats-grid">
+            <div class="stat-card today">
+                <div class="stat-label">今日任务</div>
+                <div class="stat-value" id="todayCount">-</div>
+            </div>
+            <div class="stat-card week">
+                <div class="stat-label">本周累计</div>
+                <div class="stat-value" id="weekCount">-</div>
+            </div>
+            <div class="stat-card rate">
+                <div class="stat-label">完成率</div>
+                <div class="stat-value" id="approvalRate">-</div>
+            </div>
+            <div class="stat-card pending">
+                <div class="stat-label">待完善</div>
+                <div class="stat-value" id="pendingCount">-</div>
+            </div>
+        </div>
+
+        <!-- 两栏内容 -->
+        <div class="content-grid">
+            <!-- 左侧日期列表 -->
+            <div class="date-panel">
+                <div class="panel-title">📅 日期选择</div>
+                <div class="date-list" id="dateList">
+                    <!-- 动态生成 -->
+                </div>
+            </div>
+
+            <!-- 右侧详情 -->
+            <div class="detail-panel">
+                <div class="detail-header">
+                    <div class="detail-title" id="detailTitle">请选择日期查看详情</div>
+                    <div class="detail-actions">
+                        <button class="btn btn-primary" onclick="pushToDingtalk()" id="pushBtn" style="display:none;">
+                            📤 推送钉钉
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="taskDetail">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">👈</div>
+                        <div class="empty-state-text">点击左侧日期查看任务</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        let summaryData = {};
+        let selectedDate = null;
+
+        async function loadSummary() {
+            try {
+                const resp = await fetch('/api/highrisk/summary?days=14');
+                const data = await resp.json();
+                summaryData = data.summary;
+                
+                renderDateList();
+                updateStats();
+            } catch (e) {
+                console.error('加载失败:', e);
+                showToast('加载数据失败', 'error');
+            }
+        }
+
+        function renderDateList() {
+            const container = document.getElementById('dateList');
+            container.innerHTML = '';
+            
+            const dates = Object.keys(summaryData).sort().reverse();
+            
+            dates.forEach(date => {
+                const info = summaryData[date];
+                const dateObj = new Date(date);
+                const dateStr = `${dateObj.getMonth() + 1}月${dateObj.getDate()}日`;
+                const weekDay = ['日', '一', '二', '三', '四', '五', '六'][dateObj.getDay()];
+                
+                const item = document.createElement('div');
+                item.className = `date-item ${date === selectedDate ? 'active' : ''}`;
+                item.onclick = () => selectDate(date);
+                
+                let badgesHtml = '';
+                if (info.count === 0) {
+                    badgesHtml = '<span class="badge badge-empty">无数据</span>';
+                } else {
+                    if (info.pending_count > 0) {
+                        badgesHtml += `<span class="badge badge-danger">${info.pending_count} 待完善</span>`;
+                    }
+                    badgesHtml += `<span class="badge badge-success">${info.approved_count} 已完成</span>`;
+                }
+                
+                item.innerHTML = `
+                    <div class="date-header">
+                        <span class="date-text">${dateStr} 周${weekDay}</span>
+                        <span class="date-count">${info.count} 项</span>
+                    </div>
+                    <div class="date-badges">
+                        ${badgesHtml}
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function selectDate(date) {
+            selectedDate = date;
+            renderDateList();
+            
+            const info = summaryData[date];
+            const dateObj = new Date(date);
+            document.getElementById('detailTitle').textContent = 
+                `${dateObj.getMonth() + 1}月${dateObj.getDate()}日 任务详情`;
+            
+            document.getElementById('pushBtn').style.display = info.count > 0 ? 'inline-flex' : 'none';
+            
+            if (info.count === 0) {
+                document.getElementById('taskDetail').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <div class="empty-state-text">该日期暂无记录</div>
+                        <a href="/highrisk/daily" style="color: var(--primary); text-decoration: none; font-size: 14px;">去填报 →</a>
+                    </div>
+                `;
+            } else {
+                renderTaskTable(info.tasks);
+            }
+        }
+
+        function renderTaskTable(tasks) {
+            const sorted = tasks.sort((a, b) => a.seq_no - b.seq_no);
+            
+            let html = `
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>序号</th>
+                                <th>类型</th>
+                                <th>时间</th>
+                                <th>地点</th>
+                                <th>内容</th>
+                                <th>负责人</th>
+                                <th>监护人</th>
+                                <th>状态</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            sorted.forEach(task => {
+                const statusClass = task.is_approved === '是' ? 'done' : 'pending';
+                const statusText = task.is_approved === '是' ? '✓ 已完成' : '✗ 待完善';
+                
+                html += `
+                    <tr>
+                        <td>${task.seq_no}</td>
+                        <td><span class="cell-type">${task.task_type}</span></td>
+                        <td>${task.task_time}</td>
+                        <td>${task.task_location}</td>
+                        <td>${task.task_content}</td>
+                        <td>${task.task_leader}</td>
+                        <td>${task.guardian}</td>
+                        <td><span class="cell-status ${statusClass}">${statusText}</span></td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table></div>';
+            document.getElementById('taskDetail').innerHTML = html;
+        }
+
+        function updateStats() {
+            const today = new Date().toISOString().split('T')[0];
+            const todayData = summaryData[today] || { count: 0, approved_count: 0, pending_count: 0 };
+            
+            let totalCount = 0;
+            let totalApproved = 0;
+            let totalPending = 0;
+            
+            Object.values(summaryData).forEach(d => {
+                totalCount += d.count;
+                totalApproved += d.approved_count;
+                totalPending += d.pending_count;
+            });
+            
+            document.getElementById('todayCount').textContent = todayData.count;
+            document.getElementById('weekCount').textContent = totalCount;
+            document.getElementById('pendingCount').textContent = totalPending;
+            
+            const rate = totalCount > 0 ? Math.round((totalApproved / totalCount) * 100) : 100;
+            document.getElementById('approvalRate').textContent = rate + '%';
+        }
+
+        async function pushToDingtalk() {
+            if (!selectedDate) {
+                showToast('请先选择要推送的日期', 'error');
+                return;
+            }
+            
+            if (!confirm(`确定要推送 ${selectedDate} 的数据到钉钉群吗？`)) {
+                return;
+            }
+            
+            try {
+                const resp = await fetch(`/api/highrisk/dingtalk/push?date=${selectedDate}`, {
+                    method: 'POST'
+                });
+                const result = await resp.json();
+                
+                if (result.success) {
+                    showToast('✅ ' + result.message);
+                } else {
+                    showToast('❌ ' + result.message, 'error');
+                }
+            } catch (e) {
+                showToast('推送失败: ' + e.message, 'error');
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast ' + type;
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // 初始化
+        loadSummary();
+    </script>
+</body>
+</html>

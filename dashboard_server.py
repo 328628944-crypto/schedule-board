@@ -1,5 +1,5 @@
 """
-武总日程动态看板 v2 — 全员版
+武总日程动态看板 v2 - 全员版
 支持所有领导会议 + 实时同步 + 筛选视图
 """
 
@@ -18,6 +18,26 @@ BASE_DIR = Path(__file__).parent
 DATA_FILE  = BASE_DIR / "schedule-data.json"
 TRAVEL_FILE = BASE_DIR / "travel-data.json"
 
+# 高风险作业数据文件
+HIGHRISK_DATA_FILE = BASE_DIR / "highrisk-data.json"
+HIGHRISK_CONFIG_FILE = BASE_DIR / "highrisk-config.json"
+
+# 初始化高风险作业数据文件
+def init_highrisk_files():
+    if not HIGHRISK_DATA_FILE.exists():
+        with open(HIGHRISK_DATA_FILE, 'w', encoding='utf-8') as f:
+            json.dump({"records": [], "version": 1}, f, ensure_ascii=False, indent=2)
+    if not HIGHRISK_CONFIG_FILE.exists():
+        with open(HIGHRISK_CONFIG_FILE, 'w', encoding='utf-8') as f:
+            json.dump({
+                "dingtalk_webhook": "",
+                "dingtalk_secret": "",
+                "auto_push_time": "08:30",
+                "last_push_date": ""
+            }, f, ensure_ascii=False, indent=2)
+
+init_highrisk_files()
+
 # ── 领导颜色 ─────────────────────────────────────────────────
 LEADER_COLORS = {
     "武方杰":  ("#667eea", "#764ba2", "武方杰"),
@@ -33,10 +53,10 @@ LEADER_COLORS = {
 }
 DEFAULT_COLOR = ("#9e9e9e", "#bdbdbd", "其他")
 
-# 标准领导名单（用于自动归档）
+# 标准领导名单(用于自动归档)
 STANDARD_LEADERS = {"孟庆军", "张春雷", "施波", "李明钢", "裴红伟", "陈广", "吴显东", "沈玉文", "武方杰"}
 
-# 领导名称映射（自动归档）
+# 领导名称映射(自动归档)
 LEADER_NAME_MAP = {
     "武方杰": "武方杰", "裴红伟": "裴红伟", "陈广": "陈广",
     "施波": "施波", "孟庆军": "孟庆军", "吴显东": "吴显东",
@@ -45,14 +65,14 @@ LEADER_NAME_MAP = {
 }
 
 def normalize_leader_name(name: str) -> str:
-    """自动归档：将输入名称归一化为标准领导名"""
+    """自动归档:将输入名称归一化为标准领导名"""
     if not name:
         return name
     name = name.strip()
     # 直接匹配映射
     if name in LEADER_NAME_MAP:
         return LEADER_NAME_MAP[name]
-    # 如果已经是标准名，直接返回
+    # 如果已经是标准名,直接返回
     if name in STANDARD_LEADERS:
         return name
     # 尝试去掉"总"后匹配
@@ -71,14 +91,14 @@ def normalize_meeting_leaders(meeting: dict) -> dict:
     return meeting
 
 def normalize_leader_name(name: str) -> str:
-    """自动归档：将输入名称归一化为标准领导名"""
+    """自动归档:将输入名称归一化为标准领导名"""
     if not name:
         return name
     name = name.strip()
     # 直接匹配映射
     if name in LEADER_NAME_MAP:
         return LEADER_NAME_MAP[name]
-    # 如果已经是标准名，直接返回
+    # 如果已经是标准名,直接返回
     if name in STANDARD_LEADERS:
         return name
     # 尝试去掉"总"后匹配
@@ -112,7 +132,7 @@ def meeting_status(meeting: dict) -> str:
     except:
         return "upcoming"
     dur = meeting.get("duration", 60)
-    # 使用会议实际日期，而不是今天
+    # 使用会议实际日期,而不是今天
     meeting_date = meeting.get("date", "")
     try:
         d = datetime.strptime(meeting_date, "%Y-%m-%d").date() if meeting_date else date.today()
@@ -193,8 +213,13 @@ def api_schedule(filter_leader: str = "", week_offset: int = 0):
     # Load all meetings from persistent store
     all_meetings = []
     tbd_meetings = []
+    vacations = []
     raw = load_data()
     for m in raw.get("meetings", []):
+        # 休假单独提取
+        if "休假" in m.get("title", "") or "休假" in m.get("description", ""):
+            vacations.append(m)
+            continue
         md = m.get("date", "")
         if not md or m.get("status") == "tbd":
             tbd_meetings.append(m)
@@ -218,7 +243,7 @@ def api_schedule(filter_leader: str = "", week_offset: int = 0):
                 leaders_set.add(a)
 
     for day in days:
-        days[day].sort(key=lambda x: x.get("time","00:00"))
+        days[day].sort(key=lambda x: x.get("time") or "00:00")
 
     # apply leader filter: primary_leader 或 attendees 任一匹配即显示
     if filter_leader:
@@ -236,6 +261,7 @@ def api_schedule(filter_leader: str = "", week_offset: int = 0):
         "today": today_info(),
         "days": days,
         "tbd": tbd_meetings,
+        "vacations": vacations,
         "all_leaders": sorted(leaders_set),
     }
 
@@ -288,14 +314,14 @@ def api_travels():
 
 @app.get("/api/travels/active")
 def api_active_travels():
-    """获取当前正在进行的出差（根据你提供的信息自动判定）"""
+    """获取当前正在进行的出差(根据你提供的信息自动判定)"""
     today = date.today().isoformat()
     travels = load_travel_data().get("travels", [])
     active = []
     for t in travels:
         start = t.get("start_date", "")
         end = t.get("end_date", "")
-        # 判定逻辑：今天是否在出差时间范围内
+        # 判定逻辑:今天是否在出差时间范围内
         if start <= today <= end:
             active.append(t)
     return active
@@ -357,7 +383,7 @@ def get_week27_dates():
 
 def bootstrap():
     if DATA_FILE.exists():
-        # 已有数据，跳过
+        # 已有数据,跳过
         return
     d = get_week27_dates()
 
@@ -375,9 +401,9 @@ def bootstrap():
          "attendees":["孟庆军","武方杰"],"primary_leader":"孟庆军",
          "description":"数科业务周会","status":"pending"},
         {"date":D(0,"周一"),"day":"周一","time":"10:30","duration":90,
-         "title":"数科专题党委（全面从严治党）","location":"C309",
+         "title":"数科专题党委(全面从严治党)","location":"C309",
          "attendees":["孟庆军"],"primary_leader":"孟庆军",
-         "description":"数科专题党委（全面从严治党）","status":"pending"},
+         "description":"数科专题党委(全面从严治党)","status":"pending"},
         {"date":D(0,"周一"),"day":"周一","time":"13:45","duration":195,
          "title":"数科党委","location":"C309",
          "attendees":["孟庆军"],"primary_leader":"孟庆军",
@@ -407,7 +433,7 @@ def bootstrap():
         {"date":D(1,"周二"),"day":"周二","time":"13:30","duration":150,
          "title":"党委中心组学习","location":"A301",
          "attendees":["武方杰","孟庆军","陈广","裴红伟","施波"],"primary_leader":"武方杰",
-         "description":"广利核党委理论中心组学习（总经理部成员）","status":"pending"},
+         "description":"广利核党委理论中心组学习(总经理部成员)","status":"pending"},
         {"date":D(1,"周二"),"day":"周二","time":"16:00","duration":90,
          "title":"双50攻坚会","location":"C309",
          "attendees":["武方杰","孟庆军","陈广","裴红伟","施波"],"primary_leader":"总经理部",
@@ -423,9 +449,9 @@ def bootstrap():
          "attendees":["孟庆军"],"primary_leader":"孟庆军",
          "description":"工程建设统筹推进小组集团内部首次会议","status":"pending"},
         {"date":D(2,"周三"),"day":"周三","time":"09:00","duration":30,
-         "title":"现场软件升级方案评审（补）","location":"C305",
+         "title":"现场软件升级方案评审(补)","location":"C305",
          "attendees":["武方杰"],"primary_leader":"武方杰",
-         "description":"现场软件升级方案评审（补）","status":"pending"},
+         "description":"现场软件升级方案评审(补)","status":"pending"},
         {"date":D(2,"周三"),"day":"周三","time":"11:30","duration":45,
          "title":"4号楼装修监理讨论","location":"孟总办公室",
          "attendees":["武方杰"],"primary_leader":"武方杰",
@@ -435,7 +461,7 @@ def bootstrap():
          "attendees":["武方杰"],"primary_leader":"武方杰",
          "description":"经验反馈专业会运作","status":"pending"},
         {"date":D(2,"周三"),"day":"周三","time":"16:00","duration":90,
-         "title":"双50攻坚会（续/补）","location":"C309",
+         "title":"双50攻坚会(续/补)","location":"C309",
          "attendees":["武方杰","陈广","裴红伟","施波"],"primary_leader":"总经理部",
          "description":"双50攻坚会","status":"pending"},
 
@@ -483,7 +509,7 @@ def bootstrap():
          "attendees":["广利核党委委员"],"primary_leader":"广利核党委委员",
          "description":"广利核巡察专题民主生活会","status":"pending"},
 
-        # ── 下周（7月6日 周一）─────────────────
+        # ── 下周(7月6日 周一)─────────────────
         {"date":"2026-07-06","day":"周一","time":"13:30","duration":110,
          "title":"广利核民主生活会&政绩观专题会","location":"北京C309",
          "attendees":[],"primary_leader":"",
@@ -501,7 +527,7 @@ def bootstrap():
          "attendees":[],"primary_leader":"",
          "description":"","status":"pending"},
 
-        # ── 待定（不分配具体日期，但显示在看板） ───────────────
+        # ── 待定(不分配具体日期,但显示在看板) ───────────────
         {"date":"","day":"待定","time":"","duration":0,
          "title":"上海分公司2026年第25次业务周会","location":"待定",
          "attendees":["陈广"],"primary_leader":"陈广",
@@ -517,11 +543,11 @@ def bootstrap():
         {"date":"","day":"待定","time":"","duration":0,
          "title":"采购上海分公司人力会","location":"待定",
          "attendees":["裴红伟"],"primary_leader":"裴红伟",
-         "description":"采购上海分公司人力会（参会人：学财经理、王志嘉、张磊）","status":"tbd"},
+         "description":"采购上海分公司人力会(参会人:学财经理、王志嘉、张磊)","status":"tbd"},
         {"date":"","day":"待定","time":"","duration":0,
          "title":"多项目算法排查专项会","location":"待定",
          "attendees":["裴红伟"],"primary_leader":"裴红伟",
-         "description":"多项目算法排查专项会（参会人：尹志伟）","status":"tbd"},
+         "description":"多项目算法排查专项会(参会人:尹志伟)","status":"tbd"},
         {"date":"","day":"待定","time":"","duration":0,
          "title":"太平岭5、6上线管理双周会","location":"待定",
          "attendees":["裴红伟"],"primary_leader":"裴红伟",
@@ -534,7 +560,7 @@ def bootstrap():
     today_d = date.today()
     monday = today_d - timedelta(days=today_d.weekday())
     sunday = monday + timedelta(days=6)
-    print(f"✅ 初始化 {len(meetings)} 条会议（第27周 {monday.isoformat()} ~ {sunday.isoformat()}）")
+    print(f"✅ 初始化 {len(meetings)} 条会议(第27周 {monday.isoformat()} ~ {sunday.isoformat()})")
 
 bootstrap()
 
@@ -580,7 +606,7 @@ body { font-family: -apple-system,"PingFang SC","Microsoft YaHei",Arial,sans-ser
 header { background: linear-gradient(135deg,#1a237e 0%,#283593 60%,#3949ab 100%);
          color: white; padding: 10px 20px; display:flex; align-items:center;
          justify-content:space-between; flex-wrap:wrap; gap:8px; position:sticky; top:0; z-index:100; box-shadow: var(--shadow-md); }
-header .title-group { display:flex; align-items:center; gap:12px; }
+header .title-group { display:flex; align-items:center; justify-content:center; gap:12px; flex:1; }
 header .title-group h1 { font-size:18px; font-weight:600; letter-spacing:0.5px; }
 header .subtitle { font-size:11px; opacity:0.8; }
 .live-badge { background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.25);
@@ -606,7 +632,7 @@ header .subtitle { font-size:11px; opacity:0.8; }
         grid-template-columns:1fr 380px; gap:16px; align-items:start; }
 @media(max-width:960px){ .main{grid-template-columns:1fr} }
 
-/* 右侧列：出差面板 + 周视图 */
+/* 右侧列:出差面板 + 周视图 */
 .main > div:last-child { display:flex; flex-direction:column; gap:12px; }
 
 /* ── 今日概览 ── */
@@ -655,7 +681,9 @@ header .subtitle { font-size:11px; opacity:0.8; }
 .meeting-card { border-radius:6px; padding:6px 12px; background:#fafbfc;
                 border-left:3px solid var(--upcoming); transition:all 0.2s; cursor:pointer; }
 .meeting-card:hover { box-shadow:var(--shadow-md); transform:translateY(-1px); }
-.meeting-card.now  { border-left-color:var(--now); background:#fafffe; }
+.meeting-card.now  { border-left-color:var(--now); background:#fafffe; animation:blinkPulse 2s ease-in-out infinite; }
+@keyframes blinkPulse { 0%, 100% { background:#fafffe; box-shadow:0 0 0 0 rgba(76,175,80,0); } 50% { background:#e8f5e9; box-shadow:0 0 8px 2px rgba(76,175,80,0.3); } }
+@keyframes blinkPulseMini { 0%, 100% { background:#fafffe; } 50% { background:#e8f5e9; } }
 .meeting-card.past { border-left-color:var(--past); background:#fafafa; opacity:0.7; }
 .meeting-card.tbd  { border-left-color:var(--tbd); background:#fffbf0; }
 
@@ -672,7 +700,7 @@ header .subtitle { font-size:11px; opacity:0.8; }
 .card-badge.past   { background:#f5f5f5; color:#9e9e9e; }
 .card-badge.tbd    { background:#fff3e0; color:#e65100; }
 .card-leader { font-size:11px; color:var(--text2); display:inline-flex; align-items:center; gap:3px; margin-right:8px; }
-.card-leaders { display:flex; flex-direction:row; flex-wrap:wrap; gap:2px; }
+.card-leaders { display:flex; flex-direction:column; flex-wrap:nowrap; gap:2px; }
 .card-location-col { flex-shrink:0; text-align:right; min-width:80px; }
 .card-location { font-size:14px; color:var(--text); font-weight:600; }
 .card-actions { display:flex; gap:4px; margin-top:6px; padding-top:6px; border-top:1px solid var(--border); }
@@ -718,9 +746,9 @@ header .subtitle { font-size:11px; opacity:0.8; }
 .day-card-hd.today-hd .day-num { color:#5c6bc0; }
 .day-items { padding:6px 8px; }
 .mini-item { padding:4px 6px; border-radius:4px; margin-bottom:3px; font-size:11px;
-             border-left:2px solid var(--upcoming); background:#fafbfc; cursor:pointer; transition:all 0.15s; }
+             border-left:2px solid var(--upcoming); background:#fafbfc; cursor:pointer; transition:all 0.15s; position:relative; }
 .mini-item:hover { background:#f0f2ff; }
-.mini-item.now   { border-left-color:var(--now); background:#fafffe; }
+.mini-item.now   { border-left-color:var(--now); background:#fafffe; animation:blinkPulseMini 2s ease-in-out infinite; }
 .mini-item.past  { border-left-color:var(--past); opacity:0.6; }
 .mini-item.tbd   { border-left-color:var(--tbd); background:#fffbf0; }
 .mini-time { font-weight:600; color:var(--text); font-size:10px; }
@@ -809,7 +837,7 @@ header .subtitle { font-size:11px; opacity:0.8; }
   <a href="/" class="back-home-btn" style="font-size:14px;color:rgba(255,255,255,0.8);text-decoration:none;margin-right:12px;transition:color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.8)'">🏠 返回首页</a>
   <div class="title-group">
     <h1>📅 广利核日程看板</h1>
-    <div class="subtitle" id="subtitle">加载中…</div>
+    <div class="subtitle" id="subtitle">加载中...</div>
   </div>
   <div class="live-badge">
     <span class="status-dot"></span>实时同步
@@ -817,48 +845,48 @@ header .subtitle { font-size:11px; opacity:0.8; }
 </header>
 
 <div class="filter-bar" id="filterBar">
-  <span class="filter-label">筛选：</span>
+  <span class="filter-label">筛选:</span>
   <!-- 动态生成 -->
 </div>
 
 <div class="countdown-hero" id="countdownHero">
   <div class="countdown-hero-left">
-    <div class="countdown-hero-title" id="cdTitle">—</div>
-    <div class="countdown-hero-start" id="cdStart">—</div>
+    <div class="countdown-hero-title" id="cdTitle">-</div>
+    <div class="countdown-hero-start" id="cdStart">-</div>
   </div>
   <div class="countdown-hero-center">
     <div class="countdown-timer" id="cdTimer">
-      <div class="timer-block"><div class="timer-num" id="cdH">—</div><div class="timer-unit">时</div></div>
-      <div class="timer-block"><div class="timer-num" id="cdM">—</div><div class="timer-unit">分</div></div>
-      <div class="timer-block"><div class="timer-num" id="cdS">—</div><div class="timer-unit">秒</div></div>
+      <div class="timer-block"><div class="timer-num" id="cdH">-</div><div class="timer-unit">时</div></div>
+      <div class="timer-block"><div class="timer-num" id="cdM">-</div><div class="timer-unit">分</div></div>
+      <div class="timer-block"><div class="timer-num" id="cdS">-</div><div class="timer-unit">秒</div></div>
     </div>
   </div>
   <div class="countdown-hero-right">
-    <div class="countdown-hero-loc" id="cdLoc">—</div>
+    <div class="countdown-hero-loc" id="cdLoc">-</div>
   </div>
 </div>
 
 <div class="main">
-  <!-- 左：今日详细 -->
+  <!-- 左:今日详细 -->
   <div>
     <div class="today-panel">
       <div class="today-header">
         <div>
-          <div class="today-date" id="todayDate">—</div>
-          <div class="today-day" id="todayDay">—</div>
-          <div class="today-count" id="todayCount">—</div>
+          <div class="today-date" id="todayDate">-</div>
+          <div class="today-day" id="todayDay">-</div>
+          <div class="today-count" id="todayCount">-</div>
         </div>
-        <div id="nowBadge" class="now-badge none">—</div>
+        <div id="nowBadge" class="now-badge none">-</div>
       </div>
       <div class="today-meetings" id="todayList"></div>
-      <button class="btn-add" onclick="openModal()">＋ 添加会议</button>
+      <button class="btn-add" onclick="openModal()">+ 添加会议</button>
     </div>
 
     <!-- 待定区 -->
     <div class="tbd-section" id="tbdSection"></div>
   </div>
 
-  <!-- 右：周视图 + 出差 -->
+  <!-- 右:周视图 + 出差 -->
   <div>
     <!-- 出差统计面板 -->
     <div class="travel-panel" id="travelPanel">
@@ -866,7 +894,7 @@ header .subtitle { font-size:11px; opacity:0.8; }
         <div class="travel-panel-title">✈️ 领导出差</div>
         <div style="display:flex;align-items:center;gap:8px;">
           <span class="travel-count" id="travelCount">0 人出差中</span>
-          <button class="btn" style="padding:3px 10px;font-size:11px;" onclick="openTravelModal()">＋ 添加</button>
+          <button class="btn" style="padding:3px 10px;font-size:11px;" onclick="openTravelModal()">+ 添加</button>
         </div>
       </div>
       <div class="travel-list" id="travelList">
@@ -877,7 +905,7 @@ header .subtitle { font-size:11px; opacity:0.8; }
     <div class="week-panel">
       <div class="week-nav">
         <button class="week-nav-btn" onclick="navigateWeek(-1)"><span>◀</span><span>上一周</span></button>
-        <span class="week-nav-label" id="weekNavLabel">—</span>
+        <span class="week-nav-label" id="weekNavLabel">-</span>
         <button class="week-nav-btn" onclick="navigateWeek(1)"><span>下一周</span><span>▶</span></button>
         <button class="week-today-btn" onclick="goToToday()">↺ 本周</button>
       </div>
@@ -891,27 +919,30 @@ header .subtitle { font-size:11px; opacity:0.8; }
   <div class="modal">
     <h2 id="modalTitle">添加会议</h2>
     <div class="form-group"><label>会议名称 *</label>
-      <input id="fTitle" placeholder="例如：项目评审会"></div>
+      <input id="fTitle" placeholder="例如:项目评审会"></div>
     <div class="form-row">
       <div class="form-group"><label>日期</label><input type="date" id="fDate"></div>
       <div class="form-group"><label>开始时间</label><input type="time" id="fTime" value="09:00"></div>
     </div>
     <div class="form-row">
-      <div class="form-group"><label>时长（分钟）</label><input type="number" id="fDuration" value="60" min="15" max="480"></div>
+      <div class="form-group"><label>时长(分钟)</label><input type="number" id="fDuration" value="60" min="15" max="480"></div>
       <div class="form-group"><label>地点</label><input id="fLocation" placeholder="C305"></div>
     </div>
     <div class="form-group"><label>主要负责人</label>
       <select id="fPrimary">
-        <option value="武方杰总">武方杰总</option>
-        <option value="裴红伟总">裴红伟总</option>
-        <option value="陈广总">陈广总</option>
-        <option value="施波总">施波总</option>
-        <option value="孟庆军总">孟庆军总</option>
-        <option value="吴显东总">吴显东总</option>
+        <option value="孟庆军">孟庆军</option>
+        <option value="张春雷">张春雷</option>
+        <option value="施波">施波</option>
+        <option value="李明钢">李明钢</option>
+        <option value="裴红伟">裴红伟</option>
+        <option value="陈广">陈广</option>
+        <option value="吴显东">吴显东</option>
+        <option value="沈玉文">沈玉文</option>
+        <option value="武方杰">武方杰</option>
         <option value="总经理部">总经理部</option>
       </select>
     </div>
-    <div class="form-group"><label>所有参与者（空格分隔）</label>
+    <div class="form-group"><label>所有参与者(空格分隔)</label>
       <input id="fAttendees" placeholder="武方杰总 裴红伟总"></div>
     <div class="form-group"><label>备注</label>
       <textarea id="fDescription" rows="2" placeholder="可选备注"></textarea>
@@ -919,6 +950,7 @@ header .subtitle { font-size:11px; opacity:0.8; }
     <div class="modal-actions">
       <button class="btn btn-cancel" onclick="closeModal()">取消</button>
       <button class="btn btn-save" onclick="saveMeeting()">保存</button>
+      <button class="btn btn-del hidden" id="modalDeleteBtn" onclick="deleteMeetingFromModal()">🗑️ 删除</button>
     </div>
   </div>
 </div>
@@ -929,14 +961,15 @@ header .subtitle { font-size:11px; opacity:0.8; }
     <h2 id="travelModalTitle">添加出差</h2>
     <div class="form-group"><label>领导姓名 *</label>
       <select id="tLeader">
-        <option value="武方杰总">武方杰总</option>
-        <option value="裴红伟总">裴红伟总</option>
-        <option value="陈广总">陈广总</option>
-        <option value="施波总">施波总</option>
-        <option value="孟庆军总">孟庆军总</option>
-        <option value="吴显东总">吴显东总</option>
-        <option value="张春雷总">张春雷总</option>
-        <option value="沈玉文总">沈玉文总</option>
+        <option value="孟庆军">孟庆军</option>
+        <option value="张春雷">张春雷</option>
+        <option value="施波">施波</option>
+        <option value="李明钢">李明钢</option>
+        <option value="裴红伟">裴红伟</option>
+        <option value="陈广">陈广</option>
+        <option value="吴显东">吴显东</option>
+        <option value="沈玉文">沈玉文</option>
+        <option value="武方杰">武方杰</option>
       </select>
     </div>
     <div class="form-row">
@@ -944,9 +977,9 @@ header .subtitle { font-size:11px; opacity:0.8; }
       <div class="form-group"><label>结束日期 *</label><input type="date" id="tEndDate"></div>
     </div>
     <div class="form-group"><label>出差地点 *</label>
-      <input id="tDestination" placeholder="例如：上海、深圳"></div>
-    <div class="form-group"><label>航班号（可选）</label>
-      <input id="tFlight" placeholder="例如：CA1234、MU5678"></div>
+      <input id="tDestination" placeholder="例如:上海、深圳"></div>
+    <div class="form-group"><label>航班号(可选)</label>
+      <input id="tFlight" placeholder="例如:CA1234、MU5678"></div>
     <div class="form-group"><label>备注</label>
       <textarea id="tNote" rows="2" placeholder="可选备注"></textarea>
     </div>
@@ -967,9 +1000,10 @@ let editingId      = null;
 let eventSrc       = null;
 const dayNames     = ['周日','周一','周二','周三','周四','周五','周六'];
 const LEADER_COLOR = {
-  '武方杰总': '#667eea','裴红伟总': '#e91e63','陈广总': '#00c853',
-  '施波总':  '#43a047','孟庆军总': '#ff9800','吴显东总': '#9c27b0',
-  '张春雷总': '#e91e63','沈玉文总': '#3f51b5','总经理部':'#37474f',
+  '孟庆军': '#ff9800','张春雷': '#e91e63','施波':  '#43a047',
+  '李明钢': '#0288d1','裴红伟': '#e91e63','陈广':   '#00c853',
+  '吴显东': '#9c27b0','沈玉文': '#3f51b5','武方杰': '#667eea',
+  '总经理部':'#37474f',
 };
 
 let travelData = [];  // 出差数据
@@ -1004,24 +1038,25 @@ async function loadTravelData() {
   } catch(e) { console.error('加载出差数据失败', e); }
 }
 
+// ── 出差数据 ───────────────────────────────
 function renderTravelPanel() {
   const today = scheduleData?.today?.date || new Date().toISOString().slice(0, 10);
   const container = document.getElementById('travelList');
   const countEl = document.getElementById('travelCount');
-  
+
   console.log('[Travel] today:', today, 'scheduleData:', scheduleData?.today, 'travelData length:', travelData?.length);
-  
+
   if (!travelData || travelData.length === 0) {
     container.innerHTML = '<div class="travel-empty">暂无出差信息</div>';
     countEl.textContent = '0 人出差中';
     return;
   }
-  
+
   // 按时间状态分类并排序
   const active = [];
   const upcoming = [];
   const past = [];
-  
+
   for (const t of travelData) {
     const start = t.start_date || '';
     const end = t.end_date || '';
@@ -1033,22 +1068,22 @@ function renderTravelPanel() {
       past.push(t);
     }
   }
-  
+
   console.log('[Travel] active:', active.length, 'upcoming:', upcoming.length, 'past:', past.length);
-  
+
   // 更新计数
   countEl.textContent = `${active.length} 人出差中`;
-  
-  // 合并显示：进行中 > 即将开始 > 已结束
+
+  // 合并显示:进行中 > 即将开始 > 已结束
   const sorted = [...active, ...upcoming, ...past];
-  
-  // 本周范围：周一到周日
+
+  // 本周范围:周一到周日
   const weekStart = scheduleData?.week_start || today.slice(0, 8) + '01';
   const weekEnd = scheduleData?.week_end || today;
-  
+
   console.log('[Travel] weekStart:', weekStart, 'weekEnd:', weekEnd);
-  
-  // 筛选本周的出差记录（且不显示已结束）
+
+  // 筛选本周的出差记录(且不显示已结束)
   const thisWeekTravels = sorted.filter(t => {
     const start = t.start_date || '';
     const end = t.end_date || '';
@@ -1059,14 +1094,14 @@ function renderTravelPanel() {
     console.log('[Travel] filter:', t.leader, 'inThisWeek:', inThisWeek, 'isEnded:', isEnded, 'result:', inThisWeek && !isEnded);
     return inThisWeek && !isEnded;
   });
-  
+
   console.log('[Travel] thisWeekTravels:', thisWeekTravels.length);
-  
+
   if (thisWeekTravels.length === 0) {
     container.innerHTML = '<div class="travel-empty">本周无领导出差</div>';
     return;
   }
-  
+
   container.innerHTML = thisWeekTravels.map(t => {
     const start = t.start_date || '';
     const end = t.end_date || '';
@@ -1082,7 +1117,7 @@ function renderTravelPanel() {
     const color = LEADER_COLOR[t.leader] || '#9e9e9e';
     const flightInfo = t.flight ? `<span class="travel-flight">✈️ ${esc(t.flight)}</span>` : '';
     const days = Math.ceil((new Date(end) - new Date(start)) / (1000 * 60 * 60 * 24)) + 1;
-    
+
     return `
     <div class="travel-item ${statusClass}">
       <div class="travel-leader" style="color:${color}">${esc(t.leader)}</div>
@@ -1139,7 +1174,7 @@ async function saveTravel() {
   const destination = document.getElementById('tDestination').value.trim();
   const flight = document.getElementById('tFlight').value.trim();
   const note = document.getElementById('tNote').value.trim();
-  
+
   if (!leader || !startDate || !endDate || !destination) {
     showToast('请填写必填项', 'error');
     return;
@@ -1148,9 +1183,9 @@ async function saveTravel() {
     showToast('结束日期不能早于开始日期', 'error');
     return;
   }
-  
+
   const payload = { leader, start_date: startDate, end_date: endDate, destination, flight, note };
-  
+
   try {
     if (editingTravelId) {
       await fetch(`/api/travels/${editingTravelId}`, {
@@ -1175,7 +1210,7 @@ async function saveTravel() {
 }
 
 async function deleteTravel(id) {
-  if (!confirm('确定删除这条出差记录？')) return;
+  if (!confirm('确定删除这条出差记录?')) return;
   try {
     await fetch(`/api/travels/${id}`, { method: 'DELETE' });
     showToast('已删除', 'success');
@@ -1222,8 +1257,8 @@ function renderAll() {
   renderTbd();
 }
 function renderFilters() {
-  // 显示所有标准领导，不管是否有会议
-  const STANDARD_LEADERS_LIST = ['武方杰总','裴红伟总','陈广总','施波总','孟庆军总','吴显东总','张春雷总','沈玉文总'];
+  // 显示所有标准领导,不管是否有会议 - 顺序:孟庆军→张春雷→施波→李明钢→裴红伟→陈广→吴显东→沈玉文→武方杰
+  const STANDARD_LEADERS_LIST = ['孟庆军','张春雷','施波','李明钢','裴红伟','陈广','吴显东','沈玉文','武方杰'];
   const chips = [
     `<span class="filter-chip ${!currentFilter?'active':''}" onclick="setFilter('')">全部</span>`
   ];
@@ -1236,11 +1271,11 @@ function renderFilters() {
     );
   }
   document.getElementById('filterBar').innerHTML =
-    `<span class="filter-label">筛选：</span>` + chips.join('');
+    `<span class="filter-label">筛选:</span>` + chips.join('');
 }
 // ── 周导航 ──────────────────────────────────────────────
-let selectedDate = null;   // 当前选中查看的日期（null=今日）
-let weekOffset = 0;        // 周偏移量（0=本周）
+let selectedDate = null;   // 当前选中查看的日期(null=今日)
+let weekOffset = 0;        // 周偏移量(0=本周)
 
 function navigateWeek(dir) {
   weekOffset += dir;
@@ -1267,7 +1302,7 @@ function updateWeekNavLabel() {
   const weDate = new Date(wsDate);
   weDate.setDate(weDate.getDate() + 6);
   const fmt = d => `${d.getMonth()+1}月${d.getDate()}日`;
-  document.getElementById('weekNavLabel').textContent = `${fmt(wsDate)} – ${fmt(weDate)}`;
+  document.getElementById('weekNavLabel').textContent = `${fmt(wsDate)} - ${fmt(weDate)}`;
 }
 
 function getWeekDays() {
@@ -1319,7 +1354,7 @@ function renderToday() {
   }
   const container = document.getElementById('todayList');
   if (!dayMap.length) {
-    container.innerHTML = '<div class="no-meeting-msg">今日无安排 ✓</div>'; 
+    container.innerHTML = '<div class="no-meeting-msg">今日无安排 ✓</div>';
     stopAutoScroll();
     return;
   }
@@ -1355,10 +1390,15 @@ function renderWeek() {
             <div class="mini-time">${m.time} <span style="color:#9e9e9e;font-weight:400">${m.duration}min</span></div>
             <div class="mini-title">${esc(m.title)}</div>
             <div class="mini-leaders">${(()=>{
+              const NINE=['武方杰','孟庆军','张春雷','施波','李明钢','裴红伟','陈广','吴显东','沈玉文'];
+              const isFull=m.attendees&&m.attendees.length===NINE.length&&NINE.every(n=>m.attendees.includes(n));
               const leaders=[];
-              if(m.primary_leader) leaders.push(m.primary_leader);
-              if(m.attendees) for(const a of m.attendees) if(!leaders.includes(a)) leaders.push(a);
-              return leaders.map(l=>`<span style="color:${LEADER_COLOR[l]||'#9e9e9e'}">● ${esc(l)}</span>`).join(' ');
+              if(isFull){ leaders.push('总经理部成员'); }
+              else{
+                if(m.primary_leader) leaders.push(m.primary_leader);
+                if(m.attendees) for(const a of m.attendees) if(!leaders.includes(a)) leaders.push(a);
+              }
+              return leaders.map(l=>`<span style="color:${LEADER_COLOR[l]||LEADER_COLOR['总经理部']||'#9e9e9e'}">● ${esc(l)}</span>`).join(' ');
             })()}</div>
             <div class="mini-loc">📍${fmtLoc(m.location)}</div>
           </div>`).join('')
@@ -1386,16 +1426,32 @@ function renderTbd() {
 
 function buildCard(m) {
   const statusLabel = {now:'进行中',upcoming:'即将开始',past:'已结束',tbd:'待定'}[m.status]||'';
-  // 收集所有领导（含主持人+参会人，去重）
+  // 收集所有领导(含主持人+参会人,去重)
   const allLeaders = [];
-  if (m.primary_leader) allLeaders.push(m.primary_leader);
-  if (m.attendees) {
-    for (const a of m.attendees) {
-      if (!allLeaders.includes(a)) allLeaders.push(a);
+  // 参会人 = 9位标准领导全员 → 不展开，显示"总经理部成员"一项
+  const NINE = ['孟庆军','张春雷','施波','李明钢','裴红伟','陈广','吴显东','沈玉文','武方杰'];
+  // 检查是否包含全部9位领导（允许有额外人员如"各部门负责人"）
+  const hasAllNine = NINE.every(n => m.attendees && m.attendees.includes(n));
+  if (hasAllNine) {
+    allLeaders.push('总经理部成员');
+    // 如果有额外非标准领导，也显示出来
+    if (m.attendees) {
+      for (const a of m.attendees) {
+        if (!NINE.includes(a) && !allLeaders.includes(a)) {
+          allLeaders.push(a);
+        }
+      }
+    }
+  } else {
+    if (m.primary_leader) allLeaders.push(m.primary_leader);
+    if (m.attendees) {
+      for (const a of m.attendees) {
+        if (!allLeaders.includes(a)) allLeaders.push(a);
+      }
     }
   }
   const leaderTags = allLeaders.map(l => {
-    const c = LEADER_COLOR[l] || '#9e9e9e';
+    const c = LEADER_COLOR[l] || LEADER_COLOR['总经理部'] || '#9e9e9e';
     return `<span class="card-leader" style="color:${c}">● ${esc(l)}</span>`;
   }).join('');
   return `
@@ -1416,10 +1472,6 @@ function buildCard(m) {
         <div class="card-location">📍 ${fmtLoc(m.location)}</div>
       </div>
     </div>
-    <div class="card-actions" onclick="event.stopPropagation()">
-      <button class="btn btn-edit" onclick="openModal('${m.id}')">✏️ 编辑</button>
-      <button class="btn btn-del" onclick="deleteMeeting('${m.id}')">🗑️ 删除</button>
-    </div>
   </div>`;
 }
 
@@ -1432,7 +1484,7 @@ function openModal(id=null) {
   document.getElementById('fTime').value = '09:00';
   document.getElementById('fDuration').value = '60';
   document.getElementById('fLocation').value = '';
-  document.getElementById('fPrimary').value = '武方杰总';
+  document.getElementById('fPrimary').value = '武方杰';
   document.getElementById('fAttendees').value = '';
   document.getElementById('fDescription').value = '';
   if (id) {
@@ -1444,16 +1496,22 @@ function openModal(id=null) {
       document.getElementById('fTime').value     = m.time||'09:00';
       document.getElementById('fDuration').value = m.duration||60;
       document.getElementById('fLocation').value = m.location||'';
-      document.getElementById('fPrimary').value   = m.primary_leader||'武方杰总';
+      document.getElementById('fPrimary').value   = m.primary_leader||'武方杰';
       document.getElementById('fAttendees').value= (m.attendees||[]).join(' ');
       document.getElementById('fDescription').value= m.description||'';
     }
   }
+  document.getElementById('modalDeleteBtn').classList.toggle('hidden', !id);
   document.getElementById('modalOverlay').classList.remove('hidden');
 }
 function closeModal() {
   document.getElementById('modalOverlay').classList.add('hidden');
   editingId = null;
+}
+function deleteMeetingFromModal() {
+  if (!editingId) return;
+  deleteMeeting(editingId);
+  closeModal();
 }
 async function saveMeeting() {
   const title = document.getElementById('fTitle').value.trim();
@@ -1467,7 +1525,7 @@ async function saveMeeting() {
     duration: parseInt(document.getElementById('fDuration').value)||60,
     location: document.getElementById('fLocation').value.trim(),
     primary_leader: document.getElementById('fPrimary').value,
-    attendees: document.getElementById('fAttendees').value.trim().split(/[\s,，]+/).filter(Boolean),
+    attendees: document.getElementById('fAttendees').value.trim().split(/[\s,,]+/).filter(Boolean),
     description: document.getElementById('fDescription').value.trim(),
     status: 'pending'
   };
@@ -1481,7 +1539,7 @@ async function saveMeeting() {
   } catch(e) { showToast('保存失败','error'); }
 }
 async function deleteMeeting(id) {
-  if (!confirm('确定删除？')) return;
+  if (!confirm('确定删除?')) return;
   try {
     await fetch(`/api/meetings/${id}`, {method:'DELETE'});
     showToast('已删除','success');
@@ -1531,7 +1589,7 @@ function updateCountdown() {
     cdTitle.textContent = '今日会议已全部结束';
     cdLoc.textContent = '';
     cdStart.textContent = '';
-    cdH.textContent = cdM.textContent = cdS.textContent = '—';
+    cdH.textContent = cdM.textContent = cdS.textContent = '-';
   } else {
     const diffMs = new Date(nextMeeting._dt) - now;
     const diffSec = Math.max(0, Math.floor(diffMs / 1000));
@@ -1601,7 +1659,7 @@ function fmtLoc(loc) {
   // 已经是北京/上海开头
   if (loc.startsWith('北京')) return loc;
   if (loc.startsWith('上海')) return loc;
-  // 纯C开头（如 C305）→ 加北京
+  // 纯C开头(如 C305)→ 加北京
   if (/^C\d/.test(loc)) return '北京' + loc;
   // 其他保持原样
   return loc;
@@ -1636,20 +1694,20 @@ function startAutoScroll() {
     console.log('AutoScroll: container not found');
     return;
   }
-  
-  // 检查是否需要滚动：1) 高度不够显示  2) 会议数量>=4（默认阈值）
+
+  // 检查是否需要滚动:1) 高度不够显示  2) 会议数量>=4(默认阈值)
   const needsScroll = container.scrollHeight > container.clientHeight;
   const meetingCount = container.querySelectorAll('.meeting-card').length;
   const forceScroll = meetingCount >= 4; // 会议多时强制滚动
-  
+
   console.log('AutoScroll: meetings=' + meetingCount + ', heightOverflow=' + needsScroll);
-  
+
   if (!needsScroll && !forceScroll) {
     console.log('AutoScroll: not needed');
     stopAutoScroll();
     return;
   }
-  
+
   stopAutoScroll();
   runAutoScroll(container);
 }
@@ -1660,13 +1718,13 @@ function runAutoScroll(container) {
       autoScrollInterval = requestAnimationFrame(scrollStep);
       return;
     }
-    
+
     const maxScroll = container.scrollHeight - container.clientHeight;
-    
+
     if (autoScrollDirection === 1) {
       // 向下滚动
       if (container.scrollTop >= maxScroll - 2) {
-        // 到底部，暂停后反向
+        // 到底部,暂停后反向
         autoScrollPaused = true;
         setTimeout(() => {
           autoScrollDirection = -1;
@@ -1678,7 +1736,7 @@ function runAutoScroll(container) {
     } else {
       // 向上滚动
       if (container.scrollTop <= 2) {
-        // 到顶部，暂停后反向
+        // 到顶部,暂停后反向
         autoScrollPaused = true;
         setTimeout(() => {
           autoScrollDirection = 1;
@@ -1688,10 +1746,10 @@ function runAutoScroll(container) {
         container.scrollTop -= SCROLL_SPEED;
       }
     }
-    
+
     autoScrollInterval = requestAnimationFrame(scrollStep);
   }
-  
+
   autoScrollInterval = requestAnimationFrame(scrollStep);
   console.log('AutoScroll: started');
 }
@@ -1763,7 +1821,7 @@ async def weather():
                     return json.loads(f.read())
     except:
         pass
-    
+
     # 获取出差城市
     travel_cities = []
     try:
@@ -1777,7 +1835,7 @@ async def weather():
                     travel_cities.append(dest)
     except:
         pass
-    
+
     # 城市列表
     city_map = {
         "北京": "Beijing", "上海": "Shanghai", "深圳": "Shenzhen",
@@ -1785,23 +1843,23 @@ async def weather():
     }
     base_cities = ["北京", "上海", "深圳"]
     all_cities = base_cities + [c for c in travel_cities if c not in base_cities]
-    
+
     cities_data = []
     for cn in all_cities:
         en = city_map.get(cn, cn)
         w = get_weather_for_city(en, cn)
         w["isTravel"] = cn in travel_cities
         cities_data.append(w)
-    
+
     result = {"cities": cities_data, "updated": datetime.now().isoformat()}
-    
+
     # 保存缓存
     try:
         with open(CACHE_FILE, 'w') as f:
             json.dump(result, f)
     except:
         pass
-    
+
     return result
 
 
@@ -1816,6 +1874,298 @@ def index():
 @app.get("/board", response_class=HTMLResponse)
 def board():
     return HTML
+
+
+# ═══════════════════════════════════════════════════════════════
+# 高风险作业任务管理模块
+# ═══════════════════════════════════════════════════════════════
+
+from typing import List, Dict, Optional as TypingOptional
+from pydantic import BaseModel
+import httpx
+import hmac, hashlib, base64
+import time as _time
+from urllib.parse import quote
+
+class HighRiskTaskCreate(BaseModel):
+    date: str
+    seq_no: int
+    task_type: str
+    task_time: str
+    task_location: str
+    task_content: str
+    task_leader: str
+    guardian: str
+    is_approved: str
+
+def load_highrisk_data() -> Dict:
+    with open(HIGHRISK_DATA_FILE, 'r', encoding='utf-8') as f:
+        return json.load(f)
+
+def save_highrisk_data(data: Dict):
+    with open(HIGHRISK_DATA_FILE, 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+def load_highrisk_config() -> Dict:
+    with open(HIGHRISK_CONFIG_FILE, 'r', encoding='utf-8') as f:
+        return json.load(f)
+
+def save_highrisk_config(config: Dict):
+    with open(HIGHRISK_CONFIG_FILE, 'w', encoding='utf-8') as f:
+        json.dump(config, f, ensure_ascii=False, indent=2)
+
+@app.get("/api/highrisk/tasks")
+def get_highrisk_tasks(date: TypingOptional[str] = None, start_date: TypingOptional[str] = None, end_date: TypingOptional[str] = None):
+    """获取高风险作业任务列表"""
+    data = load_highrisk_data()
+    tasks = data.get("records", [])
+    
+    if date:
+        tasks = [t for t in tasks if t["date"] == date]
+    elif start_date and end_date:
+        tasks = [t for t in tasks if start_date <= t["date"] <= end_date]
+    
+    # 按日期降序，序号升序
+    tasks.sort(key=lambda x: (-datetime.strptime(x["date"], "%Y-%m-%d").timestamp(), x["seq_no"]))
+    
+    return {"tasks": tasks, "total": len(tasks)}
+
+@app.post("/api/highrisk/tasks")
+def create_highrisk_task(task: HighRiskTaskCreate):
+    """创建新任务"""
+    data = load_highrisk_data()
+    
+    new_task = {
+        "id": uuid.uuid4().hex[:8],
+        "date": task.date,
+        "seq_no": task.seq_no,
+        "task_type": task.task_type,
+        "task_time": task.task_time,
+        "task_location": task.task_location,
+        "task_content": task.task_content,
+        "task_leader": task.task_leader,
+        "guardian": task.guardian,
+        "is_approved": task.is_approved,
+        "created_at": datetime.now().isoformat(),
+        "updated_at": datetime.now().isoformat()
+    }
+    
+    data["records"].append(new_task)
+    data["version"] = data.get("version", 0) + 1
+    save_highrisk_data(data)
+    
+    return {"success": True, "task": new_task}
+
+@app.delete("/api/highrisk/tasks/{task_id}")
+def delete_highrisk_task(task_id: str):
+    """删除任务"""
+    data = load_highrisk_data()
+    records = data.get("records", [])
+    
+    for i, task in enumerate(records):
+        if task["id"] == task_id:
+            del records[i]
+            save_highrisk_data(data)
+            return {"success": True}
+    
+    raise HTTPException(status_code=404, detail="Task not found")
+
+@app.get("/api/highrisk/summary")
+def get_highrisk_summary(days: int = 7):
+    """获取最近N天的汇总统计"""
+    data = load_highrisk_data()
+    tasks = data.get("records", [])
+    
+    end_date = datetime.now()
+    start_date = end_date - timedelta(days=days-1)
+    
+    date_list = []
+    for i in range(days):
+        d = (end_date - timedelta(days=i)).strftime("%Y-%m-%d")
+        date_list.append(d)
+    
+    summary = {}
+    for date_str in date_list:
+        day_tasks = [t for t in tasks if t["date"] == date_str]
+        summary[date_str] = {
+            "count": len(day_tasks),
+            "tasks": day_tasks,
+            "approved_count": len([t for t in day_tasks if t["is_approved"] == "是"]),
+            "pending_count": len([t for t in day_tasks if t["is_approved"] != "是"])
+        }
+    
+    return {"summary": summary, "days": days}
+
+async def _push_tasks(tasks, date):
+    """渲染为纯文字逐行格式并推送到钉钉（text 类型，换行最稳）"""
+    config = load_highrisk_config()
+    webhook = config.get("dingtalk_webhook", "")
+    if not webhook:
+        return {"success": False, "message": "钉钉Webhook未配置"}
+    secret = config.get("dingtalk_secret", "")
+    if secret:
+        timestamp = str(round(_time.time() * 1000))
+        string_to_sign = f"{timestamp}\n{secret}"
+        hmac_code = hmac.new(secret.encode("utf-8"), string_to_sign.encode("utf-8"), digestmod=hashlib.sha256).digest()
+        sign = base64.b64encode(hmac_code).decode("utf-8")
+        sep = "&" if "?" in webhook else "?"
+        webhook = f"{webhook}{sep}timestamp={timestamp}&sign={quote(sign)}"
+    title = f"高风险作业报备 - {date}"
+    lines = [title, ""]
+    for task in sorted(tasks, key=lambda x: x["seq_no"]):
+        lines.append(f"【任务{task['seq_no']}】")
+        lines.append(f"作业类型：{task['task_type']}")
+        lines.append(f"作业时间：{task['task_time']}")
+        lines.append(f"作业地点：{task['task_location']}")
+        lines.append(f"作业内容：{task['task_content']}")
+        lines.append(f"现场负责人：{task['task_leader']}")
+        lines.append(f"监护人：{task['guardian']}")
+        lines.append(f"流程完成：{task['is_approved']}")
+        lines.append("")
+    lines.append(f"共计 {len(tasks)} 项高风险作业")
+    content = "\n".join(lines)
+    async with httpx.AsyncClient() as client:
+        payload = {"msgtype": "text", "text": {"content": content}}
+        try:
+            resp = await client.post(webhook, json=payload, timeout=30)
+            result = resp.json()
+            if result.get("errcode") == 0:
+                return {"success": True, "message": f"已成功推送 {date} 的 {len(tasks)} 条记录到钉钉"}
+            else:
+                return {"success": False, "message": f"钉钉推送失败: {result}"}
+        except Exception as e:
+            return {"success": False, "message": f"推送异常: {str(e)}"}
+
+async def _do_push(date: str) -> dict:
+    data = load_highrisk_data()
+    tasks = [t for t in data.get("records", []) if t["date"] == date]
+    if not tasks:
+        return {"success": False, "message": f"{date} 无高风险作业记录"}
+    result = await _push_tasks(tasks, date)
+    if result.get("success"):
+        config = load_highrisk_config()
+        config["last_push_date"] = date
+        save_highrisk_config(config)
+    return result
+
+
+@app.post("/api/highrisk/dingtalk/push")
+async def push_highrisk_to_dingtalk(date: TypingOptional[str] = None):
+    """手动推送指定日期的数据到钉钉"""
+    if not date:
+        date = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
+    return await _do_push(date)
+
+
+class HighRiskConfigUpdate(BaseModel):
+    dingtalk_webhook: str = ""
+    dingtalk_secret: str = ""
+    auto_push_time: str = "08:30"
+
+@app.get("/api/highrisk/config")
+def get_highrisk_config():
+    """获取钉钉配置（不含明文密钥）"""
+    config = load_highrisk_config()
+    return {
+        "dingtalk_webhook_set": bool(config.get("dingtalk_webhook", "")),
+        "dingtalk_secret_set": bool(config.get("dingtalk_secret", "")),
+        "auto_push_time": config.get("auto_push_time", "08:30"),
+        "last_push_date": config.get("last_push_date", "")
+    }
+
+@app.post("/api/highrisk/config")
+def update_highrisk_config(cfg: HighRiskConfigUpdate):
+    """保存钉钉配置"""
+    config = load_highrisk_config()
+    config["dingtalk_webhook"] = cfg.dingtalk_webhook.strip()
+    if cfg.dingtalk_secret:
+        config["dingtalk_secret"] = cfg.dingtalk_secret.strip()
+    config["auto_push_time"] = cfg.auto_push_time
+    save_highrisk_config(config)
+    return {"success": True, "message": "钉钉配置已保存"}
+
+# ── 每日定时自动推送（auto_push_time）──
+auto_push_state = {"last_date": "", "pushed_ids": set()}
+
+async def auto_push_loop():
+    """每天 auto_push_time 起推送当天任务；之后若有新增任务则补推（当天不重复）"""
+    while True:
+        try:
+            await asyncio.sleep(30)
+            config = load_highrisk_config()
+            if not config.get("dingtalk_webhook", ""):
+                continue
+            push_time = config.get("auto_push_time", "18:30") or "18:30"
+            now = datetime.now()
+            today_str = now.strftime("%Y-%m-%d")
+
+            # 跨天：重置，并从持久化恢复当天已推送 id（防止重启后重复推送）
+            if auto_push_state["last_date"] != today_str:
+                auto_push_state["last_date"] = today_str
+                if config.get("auto_pushed_date") == today_str:
+                    auto_push_state["pushed_ids"] = set(config.get("auto_pushed_ids", []))
+                else:
+                    auto_push_state["pushed_ids"] = set()
+                    config["auto_pushed_date"] = today_str
+                    config["auto_pushed_ids"] = []
+                    save_highrisk_config(config)
+
+            if not push_time:
+                continue
+            try:
+                hh, mm = str(push_time).split(":")
+                target = now.replace(hour=int(hh), minute=int(mm), second=0, microsecond=0)
+            except Exception:
+                target = now.replace(hour=18, minute=30, second=0, microsecond=0)
+
+            if now < target:
+                continue
+
+            data = load_highrisk_data()
+            tasks = [t for t in data.get("records", []) if t["date"] == today_str]
+            if not tasks:
+                continue
+
+            new_tasks = [t for t in tasks if t["id"] not in auto_push_state["pushed_ids"]]
+            if not new_tasks:
+                continue
+
+            result = await _push_tasks(new_tasks, today_str)
+            print(f"定时推送 {today_str}（新增 {len(new_tasks)} 项）：{result}", flush=True)
+            for t in new_tasks:
+                auto_push_state["pushed_ids"].add(t["id"])
+            config = load_highrisk_config()
+            config["last_push_date"] = today_str
+            config["auto_pushed_date"] = today_str
+            config["auto_pushed_ids"] = list(auto_push_state["pushed_ids"])
+            save_highrisk_config(config)
+        except Exception as e:
+            print(f"定时推送异常：{e}", flush=True)
+            await asyncio.sleep(5)
+
+@app.on_event("startup")
+async def _start_auto_push():
+    asyncio.create_task(auto_push_loop())
+
+# 高风险作业页面路由
+@app.get("/highrisk/daily", response_class=HTMLResponse)
+def highrisk_daily():
+    """每日填报页面"""
+    html_path = BASE_DIR / "highrisk-daily.html"
+    if html_path.exists():
+        with open(html_path, 'r', encoding='utf-8') as f:
+            return f.read()
+    return HTMLResponse(content="<h1>页面文件不存在</h1>", status_code=404)
+
+@app.get("/highrisk/dashboard", response_class=HTMLResponse)
+def highrisk_dashboard():
+    """汇总看板页面"""
+    html_path = BASE_DIR / "highrisk-dashboard.html"
+    if html_path.exists():
+        with open(html_path, 'r', encoding='utf-8') as f:
+            return f.read()
+    return HTMLResponse(content="<h1>页面文件不存在</h1>", status_code=404)
+
 
 if __name__ == "__main__":
     import os
